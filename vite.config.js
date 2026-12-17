@@ -21,7 +21,7 @@ export default defineConfig({
         name: project.name,
         namespace: 'https://github.com/sherlocknieh/',
         // 版本号由 .dev/version.mjs 用正则读写，必须保留这行字面量
-        version: '2026.12.17.2248',
+        version: '2026.12.17.2254',
         description: project.description,
         icon: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ICON_SVG),
         match: MATCH_PATTERNS,
