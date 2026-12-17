@@ -24,6 +24,7 @@ export const HANDLER_MATCHES = {
     sichang: ['https://sichang.xyz/*'],
     raindrop: ['https://app.raindrop.io/*'],
     createporn: ['https://*.createporn.com/*', 'https://*.createaiasian.com/*'],
+    zhihu: ['https://*.zhihu.com/*'],
 };
 
 // @match 列表：去重后的并集。各 handler 运行期自己判断 URL，不依赖这张表。

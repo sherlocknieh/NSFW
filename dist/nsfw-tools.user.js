@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NSFW Tools
 // @namespace    https://github.com/sherlocknieh/
-// @version      2026.12.08.0153
+// @version      2026.12.17.2248
 // @description  为各类网站修补浏览体验的油猴脚本集
 // @icon         data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%20%20%3CradialGradient%20id%3D%22bg%22%20cx%3D%2235%25%22%20cy%3D%2228%25%22%20r%3D%2285%25%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23333333%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23000000%22%2F%3E%0A%20%20%20%20%20%20%20%20%3C%2FradialGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2232%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2226.5%22%20fill%3D%22none%22%20stroke%3D%22%23ff9000%22%20stroke-width%3D%222.5%22%2F%3E%0A%20%20%20%20%3C!--%2018%2B%20%E5%B7%B2%E8%BD%AC%E8%BD%AE%E5%BB%93%EF%BC%88Liberation%20Sans%20Bold%2022px%EF%BC%89%EF%BC%8Cbbox%20%E4%B8%AD%E5%BF%83%E5%AF%B9%E9%BD%90%20(32%2C32)%EF%BC%8C%E4%B8%8D%E4%BE%9D%E8%B5%96%E5%AD%97%E4%BD%93%E5%92%8C%20dominant-baseline%20--%3E%0A%20%20%20%20%3Cpath%20fill%3D%22%23ff9000%22%20d%3D%22M24.72%2039.57L14.48%2039.57L14.48%2037.33L18.23%2037.33L18.23%2027L14.60%2029.27L14.60%2026.90L18.39%2024.44L21.25%2024.44L21.25%2037.33L24.72%2037.33L24.72%2039.57M36.89%2035.31Q36.89%2037.44%2035.48%2038.61Q34.07%2039.79%2031.46%2039.79Q28.87%2039.79%2027.45%2038.62Q26.03%2037.45%2026.03%2035.33Q26.03%2033.88%2026.87%2032.89Q27.70%2031.89%2029.11%2031.66L29.11%2031.61Q27.89%2031.34%2027.13%2030.40Q26.38%2029.45%2026.38%2028.22Q26.38%2026.36%2027.70%2025.29Q29.01%2024.21%2031.42%2024.21Q33.88%2024.21%2035.20%2025.26Q36.51%2026.31%2036.51%2028.24Q36.51%2029.48%2035.77%2030.41Q35.02%2031.34%2033.76%2031.59L33.76%2031.63Q35.22%2031.87%2036.06%2032.83Q36.89%2033.79%2036.89%2035.31M33.41%2028.40Q33.41%2027.33%2032.91%2026.83Q32.42%2026.33%2031.42%2026.33Q29.46%2026.33%2029.46%2028.40Q29.46%2030.57%2031.44%2030.57Q32.43%2030.57%2032.92%2030.07Q33.41%2029.56%2033.41%2028.40M33.76%2035.06Q33.76%2032.69%2031.40%2032.69Q30.30%2032.69%2029.72%2033.31Q29.13%2033.93%2029.13%2035.10Q29.13%2036.44%2029.71%2037.05Q30.29%2037.66%2031.48%2037.66Q32.66%2037.66%2033.21%2037.05Q33.76%2036.44%2033.76%2035.06M49.52%2033.46L45.20%2033.46L45.20%2037.84L42.77%2037.84L42.77%2033.46L38.49%2033.46L38.49%2031.05L42.77%2031.05L42.77%2026.67L45.20%2026.67L45.20%2031.05L49.52%2031.05%22%2F%3E%0A%3C%2Fsvg%3E%0A
 // @downloadURL  https://github.com/sherlocknieh/NSFW/raw/main/dist/nsfw-tools.user.js
@@ -25,6 +25,7 @@
 // @match        https://app.raindrop.io/*
 // @match        https://*.createporn.com/*
 // @match        https://*.createaiasian.com/*
+// @match        https://*.zhihu.com/*
 // @grant        GM_openInTab
 // @grant        unsafeWindow
 // ==/UserScript==
@@ -210,7 +211,7 @@
 	}
 	var chatImagefree_exports = __exportAll({
 		default: () => initChatImagefreeHandler,
-		manifest: () => manifest$9
+		manifest: () => manifest$10
 	});
 	var OPEN_ALL_CLASS = "nsfw-imagefree-open-all";
 	var OPEN_ALL_ICON = "<svg stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\" height=\"1em\" width=\"1em\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M15 3h6v6\"></path><path d=\"M10 14L21 3\"></path><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"></path></svg>";
@@ -286,7 +287,7 @@
 			dispose
 		};
 	}
-	var manifest$9 = {
+	var manifest$10 = {
 		id: "chatImagefree",
 		order: 60,
 		init: initChatImagefreeHandler
@@ -301,7 +302,7 @@
 	}
 	var createporn_exports = __exportAll({
 		default: () => initCreatepornHandler,
-		manifest: () => manifest$8
+		manifest: () => manifest$9
 	});
 	var TAG_HEADER_SELECTOR = "button[class*=\"justify-between\"]";
 	var SUPPORTED_HOSTS = ["createporn.com", "createaiasian.com"];
@@ -314,7 +315,7 @@
 	function isExpanded(button) {
 		return button.querySelector("svg")?.classList.contains("rotate-180") ?? false;
 	}
-	var manifest$8 = {
+	var manifest$9 = {
 		id: "createporn",
 		order: 100,
 		init: initCreatepornHandler
@@ -329,9 +330,9 @@
 	}
 	var greasyfork_exports = __exportAll({
 		default: () => initGreasyforkHandler,
-		manifest: () => manifest$7
+		manifest: () => manifest$8
 	});
-	var manifest$7 = {
+	var manifest$8 = {
 		id: "greasyfork",
 		order: 30,
 		init: initGreasyforkHandler
@@ -357,7 +358,7 @@
 	var imagefree_success_default = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><circle cx=\"32\" cy=\"32\" r=\"32\" fill=\"#16a34a\"/><path d=\"M17 33l10 10 20-22\" fill=\"none\" stroke=\"#fff\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>\n";
 	var imagefree_exports = __exportAll({
 		default: () => initImagefreeHandler,
-		manifest: () => manifest$6
+		manifest: () => manifest$7
 	});
 	var PROMPT_SELECTOR = "#prompt";
 	var PREVIEW_SELECTOR = "#preview-container";
@@ -548,7 +549,7 @@
 			image.style.height = original.height;
 		});
 	}
-	var manifest$6 = {
+	var manifest$7 = {
 		id: "imagefree",
 		order: 50,
 		init: initImagefreeHandler
@@ -582,7 +583,7 @@
 	}
 	var photoGrid_exports = __exportAll({
 		default: () => initPhotoGridHandler,
-		manifest: () => manifest$5
+		manifest: () => manifest$6
 	});
 	var GRID_ATTR = "data-photo-grid";
 	var MIN_ITEMS = 6;
@@ -933,7 +934,7 @@
 		styleElement = null;
 		states = new WeakMap();
 	}
-	var manifest$5 = {
+	var manifest$6 = {
 		id: "photoGrid",
 		order: 70,
 		init: initPhotoGridHandler
@@ -1146,9 +1147,9 @@
 	}
 	var pornhub_exports = __exportAll({
 		default: () => initPornhubHandler,
-		manifest: () => manifest$4
+		manifest: () => manifest$5
 	});
-	var manifest$4 = {
+	var manifest$5 = {
 		id: "pornhub",
 		order: 20,
 		init: initPornhubHandler
@@ -1173,13 +1174,13 @@
 	}
 	var raindrop_exports = __exportAll({
 		default: () => initRaindropHandler,
-		manifest: () => manifest$3
+		manifest: () => manifest$4
 	});
 	var MOBILE_QUERY = "(hover: none), (pointer: coarse), (max-width: 767px)";
 	var RBD_HANDLE = "[data-rbd-drag-handle-draggable-id]";
 	var RBD_EXPAND = ".expand-Wpo0";
 	var RBD_LIFTED = "[data-rbd-draggable-id][style*=\"position: fixed\"]";
-	var STYLE = `
+	var STYLE$1 = `
 .element-DxJD .actions-iba3 {
     /* 站点原本 position: absolute; top/right: var(--padding-medium)，只在悬停时 display: grid */
     position: relative;
@@ -1223,7 +1224,7 @@
 	function enable() {
 		const style = document.createElement("style");
 		style.dataset.nsfwRd = "1";
-		style.textContent = `@media ${MOBILE_QUERY} {${STYLE}
+		style.textContent = `@media ${MOBILE_QUERY} {${STYLE$1}
 /* 长按时不要弹出文字选择/系统菜单（iOS 的 callout），拖拽由 rbd 接管 */
 ${RBD_HANDLE} {
     -webkit-touch-callout: none;
@@ -1412,7 +1413,7 @@ ${RBD_HANDLE} {
 			pending = null;
 		};
 	}
-	var manifest$3 = {
+	var manifest$4 = {
 		id: "raindrop",
 		order: 90,
 		init: initRaindropHandler
@@ -7904,9 +7905,9 @@ ${CODE_FOLD_TOGGLE_SELECTOR}[hidden] { display: none; }
 	}
 	var sichang_exports = __exportAll({
 		default: () => initSichangHandler,
-		manifest: () => manifest$2
+		manifest: () => manifest$3
 	});
-	var manifest$2 = {
+	var manifest$3 = {
 		id: "sichang",
 		order: 80,
 		init: initSichangHandler
@@ -8057,9 +8058,9 @@ ${CODE_FOLD_TOGGLE_SELECTOR}[hidden] { display: none; }
 	}
 	var tekjam_exports = __exportAll({
 		default: () => initTekjamHandler,
-		manifest: () => manifest$1
+		manifest: () => manifest$2
 	});
-	var manifest$1 = {
+	var manifest$2 = {
 		id: "tekjam",
 		order: 40,
 		init: initTekjamHandler
@@ -8112,7 +8113,7 @@ ${CODE_FOLD_TOGGLE_SELECTOR}[hidden] { display: none; }
 	}
 	var video_exports = __exportAll({
 		default: () => initVideoHandler,
-		manifest: () => manifest
+		manifest: () => manifest$1
 	});
 	var VOLUME = .5;
 	var MAX_UNMUTE_ATTEMPTS = 2;
@@ -8165,7 +8166,7 @@ ${CODE_FOLD_TOGGLE_SELECTOR}[hidden] { display: none; }
 	function hasUserActivation() {
 		return navigator.userActivation?.hasBeenActive ?? false;
 	}
-	var manifest = {
+	var manifest$1 = {
 		id: "video",
 		order: 10,
 		init: initVideoHandler
@@ -8199,6 +8200,76 @@ ${CODE_FOLD_TOGGLE_SELECTOR}[hidden] { display: none; }
 			document.removeEventListener("keydown", onGesture, true);
 		};
 	}
+	var zhihu_exports = __exportAll({
+		default: () => initZhihuHandler,
+		manifest: () => manifest
+	});
+	var MESSAGE_ENTRY_SELECTOR = ":is(a, button)[href$=\"/messages\"]";
+	var MESSAGE_BADGE_SELECTOR = `${MESSAGE_ENTRY_SELECTOR} > div:first-child > svg + div`;
+	var MESSAGE_LABEL_RE = /^\d+\+?条私信$/;
+	var TITLE_NOTICE_RE = /^\s*[（(]\s*\d+\+?\s*封私信\s*[)）]\s*/;
+	var STYLE = `${MESSAGE_BADGE_SELECTOR} {
+    display: none !important;
+}`;
+	var manifest = {
+		id: "zhihu",
+		order: 110,
+		init: initZhihuHandler
+	};
+	function initZhihuHandler() {
+		const { hostname } = window.location;
+		if (hostname !== "zhihu.com" && !hostname.endsWith(".zhihu.com")) return;
+		const style = document.createElement("style");
+		style.dataset.nsfwZhihu = "1";
+		style.textContent = STYLE;
+		document.head.appendChild(style);
+		const originalLabels = new Map();
+		const normalizeLabel = (entry) => {
+			const label = entry.getAttribute("aria-label");
+			if (!label || !MESSAGE_LABEL_RE.test(label)) return;
+			originalLabels.set(entry, label);
+			entry.setAttribute("aria-label", "私信");
+		};
+		new ElementTracker().track(MESSAGE_ENTRY_SELECTOR, normalizeLabel);
+		const labelObserver = new MutationObserver((mutations) => {
+			for (const mutation of mutations) normalizeLabel(mutation.target);
+		});
+		labelObserver.observe(document.body, {
+			subtree: true,
+			attributes: true,
+			attributeFilter: ["aria-label"]
+		});
+		let lastRawTitle = null;
+		let lastCleanTitle = null;
+		function syncTitle() {
+			const current = document.title;
+			if (lastRawTitle && current === lastCleanTitle) return;
+			if (!TITLE_NOTICE_RE.test(current)) {
+				lastRawTitle = null;
+				lastCleanTitle = null;
+				return;
+			}
+			const clean = current.replace(TITLE_NOTICE_RE, "");
+			if (!clean) return;
+			lastRawTitle = current;
+			lastCleanTitle = clean;
+			document.title = clean;
+		}
+		const titleObserver = new MutationObserver(syncTitle);
+		titleObserver.observe(document.head, {
+			subtree: true,
+			childList: true,
+			characterData: true
+		});
+		syncTitle();
+		return () => {
+			style.remove();
+			labelObserver.disconnect();
+			titleObserver.disconnect();
+			for (const [entry, label] of originalLabels) if (entry.getAttribute("aria-label") === "私信") entry.setAttribute("aria-label", label);
+			if (lastRawTitle && document.title === lastCleanTitle) document.title = lastRawTitle;
+		};
+	}
 	var project_config_default = {
 		id: "nsfw-tools",
 		name: "NSFW Tools",
@@ -8226,7 +8297,8 @@ ${CODE_FOLD_TOGGLE_SELECTOR}[hidden] { display: none; }
 		],
 		sichang: ["https://sichang.xyz/*"],
 		raindrop: ["https://app.raindrop.io/*"],
-		createporn: ["https://*.createporn.com/*", "https://*.createaiasian.com/*"]
+		createporn: ["https://*.createporn.com/*", "https://*.createaiasian.com/*"],
+		zhihu: ["https://*.zhihu.com/*"]
 	};
 	[...new Set(Object.values(HANDLER_MATCHES).flat())];
 	var HANDLER_MODULES = Object.assign({
@@ -8239,7 +8311,8 @@ ${CODE_FOLD_TOGGLE_SELECTOR}[hidden] { display: none; }
 		"./handlers/raindrop.js": raindrop_exports,
 		"./handlers/sichang/index.js": sichang_exports,
 		"./handlers/tekjam.js": tekjam_exports,
-		"./handlers/video.js": video_exports
+		"./handlers/video.js": video_exports,
+		"./handlers/zhihu.js": zhihu_exports
 	});
 	var TEARDOWN_KEY = `__${project_config_default.id}_teardown__`;
 	var manifests = Object.values(HANDLER_MODULES).map((module) => module.manifest).filter(Boolean).sort((a, b) => a.order - b.order);

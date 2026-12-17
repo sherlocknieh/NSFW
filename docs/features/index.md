@@ -42,6 +42,10 @@ audience: [developer, agent]
 - 触屏下把书签操作按钮改为常显；
 - 给侧栏收藏夹的拖拽管理添加触屏支持；
 
+## 知乎
+
+- 移除页头私信未读数字与标签栏标题中的私信条数前缀，保留私信入口。详见 [zhihu.md](./zhihu.md)。
+
 ## 其余站点
 
 - Elite Babes、Hot Naked Women、HD Porn Pictures、PornPics 等由通用图库增强处理（命中结构特征时）；NSFW.xxx、rule34、Anacams 帖子页等默认只走通用 `<video>` 增强。
