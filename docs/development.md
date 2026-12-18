@@ -53,6 +53,8 @@ npm run split tekjam ../tekjam-tools "Tekjam Tools"
 
 版本号在 `vite.config.js` 的 `userscript.version`，由 `.dev/build.mjs` 在构建时按本地时间生成 `YYYY.MM.DD.HHmm`，不要手改，也不要手改 `dist`。
 
+元数据里的 `@homepageURL` / `@downloadURL` / `@updateURL` 统一由 `project.config.js` 的 `repository` 拼出（主页为仓库地址，下载与更新指向 `raw/main/dist/` 下的产物）；正式版与 `dev:csp` 调试版都输出这三项，不在别处另写链接。
+
 - `npm run build`：升版本 → 构建 → 核对产物 `@version`，失败还原配置；日常构建默认就走这条
 - `npm run build -- --no-bump`：不改版本号，按现有版本构建（只验证改动、不想留版本 diff 时用）
 - `npm run build -- --dry-run`：只打印将要使用的版本号
