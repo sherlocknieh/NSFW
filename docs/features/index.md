@@ -39,7 +39,7 @@ audience: [developer, agent]
 
 ## [Raindrop.io](app.raindrop.io)
 
-- 触屏下把书签操作按钮改为常显；
+- 窄屏下书签卡片操作收成右上角 `⋯`，点击直接进入编辑页；
 - 给侧栏收藏夹的拖拽管理添加触屏支持；
 
 ## 知乎

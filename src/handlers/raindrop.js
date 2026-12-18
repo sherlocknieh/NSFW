@@ -1,8 +1,8 @@
 // raindrop.io 触屏增强：书签卡片的操作栏只在 `.element-DxJD:hover` 下 display: grid，
 // 触屏没有悬停态，手机上等于无法管理书签；标签编辑页的删除叉同理。
-// 做法：把站点自己的操作栏从「右上角悬浮」改成卡片内容流里的一行，排在文字块 `.about-X3Q4`
-// 正下方——列表视图是 grid，指定第 2 列；瀑布流/卡片视图是 flex 列，自然落到最后。
-// 只改样式不插节点：往 about 里插入元素会被 React 重渲染抹掉（切视图后全部消失）。
+// 窄屏下卡片操作栏收成文字块 `.about-X3Q4` 右上角的 `⋯` 按钮，点它直接进入编辑页，
+// 不再平铺三个操作按钮。用站点操作栏容器上的伪元素做按钮、事件委托处理点击，
+// 不往 React 管理的 about 里插节点（插进去会被重渲染抹掉）。
 // 侧栏收藏夹的排序/嵌套由站点自带的 react-beautiful-dnd 长按驱动，这里补
 // 长按窗口内的手指抖动容错、虚拟列表抬起后的触摸事件转发，以及拖拽时的滚动冻结。
 // 只对触屏或窄屏生效，其余环境不注入样式。
@@ -17,21 +17,38 @@ const RBD_EXPAND = '.expand-Wpo0';
 const RBD_LIFTED = '[data-rbd-draggable-id][style*="position: fixed"]';
 
 const STYLE = `
+.element-DxJD .about-X3Q4 {
+    /* 给文字块右侧的 ⋯ 按钮留位，避免压住文字 */
+    padding-inline-end: 52px;
+}
 .element-DxJD .actions-iba3 {
     /* 站点原本 position: absolute; top/right: var(--padding-medium)，只在悬停时 display: grid */
-    position: relative;
+    position: absolute;
     inset: auto;
+    top: var(--nsfw-rd-top, var(--padding-medium, 16px));
+    right: var(--nsfw-rd-right, var(--padding-medium, 16px));
     z-index: 1;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px;
-    grid-column: 2;
-    margin: 2px 0 6px;
-    padding-inline-start: calc(var(--padding-medium) - var(--padding-mini));
+    display: block !important;
+    width: 36px;
+    height: 28px;
+    margin: 0;
+    padding: 0;
 }
-/* 极窄屏（卡片只有 120px 宽）放不下三个按钮，换行而不是被裁掉 */
-.element-DxJD .actions-iba3 > * { flex: 0 0 auto; }
+/* 窄屏不再平铺操作按钮，统一走右上角 ⋯ 进编辑页 */
+.element-DxJD .actions-iba3 > * { display: none !important; }
+.element-DxJD .actions-iba3::after {
+    content: '⋯';
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border: 1px solid rgba(128, 128, 128, 0.35);
+    border-radius: 4px;
+    color: inherit;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
 
 /* 标签编辑页：删除叉同样只在 :hover 下出现，触屏上换成常显 */
 .token-IUgz .close-kBsL { display: block !important; }
@@ -80,6 +97,54 @@ ${RBD_HANDLE} {
     let pending = null;
     let bridge = null;
     let scrollFreeze = null;
+
+    // ⋯ 按钮锚定到文字块 .about-X3Q4 的右侧并垂直居中：不同视图里文字块
+    // 可能在图片下方（卡片）或图片右侧（列表），高度也随文案变化，所以按实际几何位置算。
+    const menuHeight = 28;
+    const placeMenu = (card, about, actions) => {
+        const cardRect = card.getBoundingClientRect();
+        const aboutRect = about.getBoundingClientRect();
+        if (!aboutRect.height) return;
+        const top = aboutRect.top - cardRect.top + (aboutRect.height - menuHeight) / 2;
+        const right = cardRect.right - aboutRect.right + 8;
+        actions.style.setProperty('--nsfw-rd-top', `${Math.max(4, top)}px`);
+        actions.style.setProperty('--nsfw-rd-right', `${Math.max(8, right)}px`);
+    };
+    const positioned = new WeakSet();
+    const resizeObserver = typeof ResizeObserver === 'function'
+        ? new ResizeObserver((entries) => {
+            for (const entry of entries) {
+                const card = entry.target.closest('.element-DxJD') || entry.target;
+                const about = card.querySelector('.about-X3Q4');
+                const actions = card.querySelector('.actions-iba3');
+                if (about && actions) placeMenu(card, about, actions);
+            }
+        })
+        : null;
+    const syncMenus = () => {
+        for (const card of document.querySelectorAll('.element-DxJD')) {
+            if (positioned.has(card)) continue;
+            const about = card.querySelector('.about-X3Q4');
+            const actions = card.querySelector('.actions-iba3');
+            if (!about || !actions) continue;
+            positioned.add(card);
+            placeMenu(card, about, actions);
+            resizeObserver?.observe(card);
+            resizeObserver?.observe(about);
+        }
+    };
+    let menuFrame = 0;
+    const scheduleSyncMenus = () => {
+        if (menuFrame) return;
+        menuFrame = requestAnimationFrame(() => {
+            menuFrame = 0;
+            syncMenus();
+        });
+    };
+    syncMenus();
+    const menuObserver = new MutationObserver(scheduleSyncMenus);
+    menuObserver.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener('resize', scheduleSyncMenus, { passive: true });
 
     // rbd 在指针进入容器边缘 25% 后开始加速自动滚动，手机上会越滚越快，
     // 落点很难控制，虚拟列表滚动还会回收行。触摸一开始就把列表滚动位置钉住，
@@ -213,6 +278,23 @@ ${RBD_HANDLE} {
         releaseScrollFreeze();
     };
 
+    const onCardMenuClick = (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const actions = target.closest('.element-DxJD .actions-iba3');
+        // 只有点在容器本身（即 ⋯ 伪元素）时接管；站点原生按钮保持原行为
+        if (!actions || target !== actions) return;
+        const edit = actions.querySelector('[data-button="edit"]');
+        if (!edit) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (edit instanceof HTMLAnchorElement && edit.href) {
+            window.location.href = edit.href;
+        } else if (edit instanceof HTMLElement) {
+            edit.click();
+        }
+    };
+
     const onRowClick = (event) => {
         if (event.defaultPrevented) return;
         const target = event.target;
@@ -265,6 +347,7 @@ ${RBD_HANDLE} {
     };
 
     const options = { capture: true, passive: true };
+    document.addEventListener('click', onCardMenuClick, true);
     document.addEventListener('click', onRowClick, true);
     document.addEventListener('touchstart', onTouchStart, options);
     document.addEventListener('touchmove', onTouchMove, options);
@@ -273,6 +356,7 @@ ${RBD_HANDLE} {
 
     return () => {
         style.remove();
+        document.removeEventListener('click', onCardMenuClick, true);
         document.removeEventListener('click', onRowClick, true);
         document.removeEventListener('touchstart', onTouchStart, options);
         document.removeEventListener('touchmove', onTouchMove, options);
@@ -280,6 +364,10 @@ ${RBD_HANDLE} {
         document.removeEventListener('touchcancel', onTouchEnd, options);
         clearBridge();
         releaseScrollFreeze();
+        menuObserver.disconnect();
+        resizeObserver?.disconnect();
+        if (menuFrame) cancelAnimationFrame(menuFrame);
+        window.removeEventListener('resize', scheduleSyncMenus);
         pending = null;
     };
 }
