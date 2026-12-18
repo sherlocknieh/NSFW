@@ -18,8 +18,8 @@
 - `src/core/imagefreePrompt.js`：imagefree 提示词直传的 URL 编码/解码；提示词放在 hash 里的 base64url 中，聊天回答入口（Venice / Grok）与 imagefree handler 共用。
 - `src/core/openInBackground.js`：后台新标签打开链接；优先 `GM_openInTab(url, { active: false })`，无脚本管理器环境退回 `window.open`。
 - `src/core/pageWindow.js`：页面自己的 `window`。脚本带 `@grant`，运行在脚本管理器沙箱里；需要包装页面 `fetch` 时必须用这里的 `pageWindow.fetch`，沙箱里的 `window.fetch` 拦不到页面请求。
-- `src/assets/icon.svg`：脚本清单图标，只用于 `@icon`（`.dev/userscript.mjs` 直接读文件）；深灰底警示标志：深灰盘（`#2e2e2e`）+ 红环（`#dc2626`）+ 白色 `18+`，直接体现 18 禁。深灰底在开启算法深色化（force dark）时会被白化，普通深色模式与手机默认环境不受影响，该取舍见 `known-issues.md`。`18+` 沿用已转轮廓的路径（Liberation Sans Bold，包围盒中心即 (32,32)）并等比放大居中，不受字体回退和 `dominant-baseline` 支持差异影响。
-- `src/assets/pornhub-favicon.svg`：PornHub 标签页图标，只由 `src/handlers/pornhub/favicon.js` 以 `?raw` 导入；黑底白环加白色常规字重 `PH`，与脚本图标的橙底粗体 `18+` 区分，独立维护，改一边不会影响另一边。
+- `src/assets/icon.svg`：脚本清单图标，只用于 `@icon`（`.dev/userscript.mjs` 直接读文件）；白盘（`#ffffff`）+ 红环（`#dc2626`）+ 黑色 `18+` 警示标志，直接体现 18 禁。根节点声明 `style="color-scheme: only light"` 退出浏览器自动深色化（force dark），避免手机端把黑字刷成白色看不见，机制与兜底见 `known-issues.md`。`18+` 沿用已转轮廓的路径（Liberation Sans Bold，包围盒中心即 (32,32)），不受字体回退和 `dominant-baseline` 支持差异影响。
+- `src/assets/pornhub-favicon.svg`：PornHub 标签页图标，只由 `src/handlers/pornhub/favicon.js` 以 `?raw` 导入；黑底白环加白色常规字重 `PH`，与脚本图标的红白 `18+` 区分，独立维护，改一边不会影响另一边。
 - `src/assets/icons/`：imagefree 标签栏的三个状态图标（`imagefree-generating/success/fail.svg`），由 `src/handlers/imagefree.js` 以 `?raw` 导入并转成 favicon 的 data URI；自带配色、固定 64×64，与按钮图标分开。
 - `src/handlers/video.js`：通用 `<video>` 处理；音量设为 50%、取消静音，并在 Musedam 页面尝试自动播放。取消静音时优先点站点自己的静音图标，让播放器状态和图标同步；站点在 `loadeddata`/`playing` 里重新静音时（如 CreatePorn）在事件分发后用微任务补解；浏览器拦下有生自动播放时退回静音继续播，首次用户手势再真正取消静音。机制见 `docs/logic/video-autoplay-unmute.md`。
 - `src/handlers/pornhub/index.js`：PornHub handler 聚合入口；判断域名后组合年龄验证、背景播放、favicon、标题、GIF 链接与搜索切换。
