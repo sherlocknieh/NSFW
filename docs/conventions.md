@@ -32,5 +32,5 @@
 
 ## 配置与产物
 
-- 匹配域名改 `src/core/sites.js`，`vite.config.js` 会自动引用；产物 `dist/` 由构建脚本生成。
-- 版本号由 `.dev/build.mjs` 在构建时写入 `vite.config.js`，格式 `YYYY.MM.DD.HHmm`，不要手改；源码、版本号与 `dist` 在同一提交里。
+- 匹配域名改 `src/core/sites.js`，`.dev/userscript.mjs` 会自动引用；产物 `dist/` 由构建脚本生成。
+- 版本号由 `.dev/build.mjs` 在构建时写入 `.dev/version.txt`，格式 `YYYY.MM.DD.HHmm`，不要手改；源码、版本号与 `dist` 在同一提交里。

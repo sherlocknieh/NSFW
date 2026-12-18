@@ -1,5 +1,5 @@
 /**
- * 调试服务：`npm run dev` / `npm run dev:csp`。
+ * 调试服务：`npm run dev`。
  *
  * watch 构建自包含产物到 .dev/build/，由脚本管理器从本服务取安装脚本；
  * 安装脚本里同时内联了当前产物，因此严格 CSP 的站点也能先跑起来。
@@ -7,7 +7,7 @@
  * 若站点 CSP 连 eval 也拦，loader 会报错，安装时内联的那份仍然生效——
  * 此时改用 Tampermonkey 的本地文件跟踪（导入 .dev/build/ 下的调试产物并保持编辑器打开）。
  *
- * 构建时注入 US_DEV_BUNDLE=1：脚本名与正式版一致（安装后顶掉已装版本），
+ * 构建带 dev 标记（见 .dev/userscript.mjs）：脚本名与正式版一致（安装后顶掉已装版本），
  * 额外授予 loader 用的 GM_xmlhttpRequest；主页与更新链接和正式版一致。
  */
 import { spawn } from 'node:child_process';
@@ -15,6 +15,9 @@ import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import path from 'node:path';
 import { Script } from 'node:vm';
+import { build } from 'vite';
+import { buildOptions } from './userscript.mjs';
+import { readVersion } from './version.mjs';
 import project from '../project.config.js';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -47,13 +50,20 @@ function openInBrowser(url) {
     spawn(command, args, { detached: true, stdio: 'ignore' }).on('error', () => {}).unref();
 }
 
-function startBuild() {
-    const viteBin = path.join(root, 'node_modules', 'vite', 'bin', 'vite.js');
-    return spawn(process.execPath, [viteBin, 'build', '--watch', '--outDir', '.dev/build'], {
-        cwd: root,
-        env: { ...process.env, US_DEV_BUNDLE: '1' },
-        stdio: 'inherit',
+// 每次构建都换一个更大的版本号，脚本管理器的安装页才会认成「新版本」
+const baseVersion = readVersion(path.join(root, '.dev', 'version.txt')) || '0.0.0.0';
+const nextVersion = () => `${baseVersion}.${Math.floor(Date.now() / 1000)}`;
+
+async function startBuild() {
+    // 编程式 watch 构建：走 .dev/userscript.mjs，不读配置文件
+    const instance = await build(
+        buildOptions({ root, outDir: '.dev/build', dev: true, version: nextVersion }),
+    );
+    instance.on('event', (event) => {
+        if (event.code === 'BUNDLE_END') console.log(`[${project.name}] 构建完成，刷新目标页即可`);
+        if (event.code === 'ERROR') console.error(`[${project.name}] 构建失败：${event.error?.message ?? event.error}`);
     });
+    return instance;
 }
 
 async function readBundle() {
@@ -74,7 +84,7 @@ function loaderSource() {
       onerror() {
         if (warned) return;
         warned = true;
-        console.error('[${project.name}] 无法连接 ' + ORIGIN + '，请确认 npm run dev:csp 已启动');
+        console.error('[${project.name}] 无法连接 ' + ORIGIN + '，请确认 npm run dev 已启动');
       },
     });
   }
@@ -170,14 +180,15 @@ const server = createServer(async (req, res) => {
     }
 });
 
-let stopping = false;
-const build = noBuild ? null : startBuild();
-build?.on('exit', (code) => {
-    if (!stopping && code) {
-        console.error(`[${project.name}] 构建进程退出（${code}），很可能已有一个旧的 vite build --watch 在跑。`);
-        console.error(`[${project.name}] 先停掉旧的 dev:csp / vite build --watch，再重新运行 npm run dev:csp。`);
+let watcher = null;
+if (!noBuild) {
+    try {
+        watcher = await startBuild();
+    } catch (error) {
+        console.error(`[${project.name}] 首次构建失败：${error?.message ?? error}`);
+        process.exit(1);
     }
-});
+}
 
 async function onListening() {
     const ready = await waitForBundle();
@@ -206,15 +217,14 @@ server.on('error', (e) => {
         return;
     }
     console.error(`[${project.name}] 端口 ${port} 不可用：${e.message}（已尝试 ${portTries + 1} 个端口，用 --port 或 US_DEV_PORT 指定）`);
-    build?.kill();
+    watcher?.close();
     process.exit(1);
 });
 
 server.listen(port, '127.0.0.1');
 
 function shutdown() {
-    stopping = true;
-    build?.kill();
+    watcher?.close();
     server.close();
     process.exit(0);
 }

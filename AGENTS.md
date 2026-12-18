@@ -65,9 +65,13 @@ Vite 构建的浏览器用户脚本（原生 ES modules，无框架），产物�
 
 每轮改动完成后，询问是否把新信息、新状态写入文档；「记忆落点」已列出的按该节自动写入，不重复询问。
 
+## 构建
+
+- 构建链不依赖 `vite.config.js`：`.dev/userscript.mjs` 组装元数据（`match` 来自 `src/core/sites.js`，其余来自 `project.config.js`），`build.mjs` / `dev.mjs` 用 Vite 编程式 API 调用；版本号存 `.dev/version.txt`。
+
 ## 自动提交
 
 - 仅 git 仓库适用；非 git 仓库跳过提交询问。
 - 每轮对话后自行提交（单处微小细节改动除外）；有发布脚本时走发布脚本，不先单独 `git commit`。
-- 版本号 `YYYY.MM.DD.HHmm` 由 `.dev/build.mjs` 构建时写入 `vite.config.js` 的 `userscript.version`，不手改，也不手改 `dist`；发布用 `npm run release "<type>: <说明>"`（升版本 → 构建 → commit → tag → push）。
+- 版本号 `YYYY.MM.DD.HHmm` 由 `.dev/build.mjs` 构建时写入 `.dev/version.txt`，不手改，也不手改 `dist`；发布用 `npm run release "<type>: <说明>"`（升版本 → 构建 → commit → tag → push）。
 - 发现会话外改动时先弹框询问，选项必须包含「直接提交」；分不清归属时问「仅本轮 / 一起 / 分批」。

@@ -1,12 +1,10 @@
 /**
- * 版本号工具：生成、比较、读写 vite.config.js 里的 userscript.version。
+ * 版本号工具：读写 .dev/version.txt（构建时自动维护，不要手改）。
  *
- * 版本号格式 YYYY.MM.DD.HHmm (本地时间)，便于按发布顺序比较。
+ * 格式 YYYY.MM.DD.HHmm（本地时间），每段定长零填充，可直接按字符串比较大小。
  * 构建脚本、发布脚本与提交钩子共用这里的实现。
  */
 import { readFileSync, writeFileSync } from 'node:fs';
-
-export const VERSION_PATTERN = /(userscript:\s*\{[\s\S]*?version:\s*')([^']+)(')/;
 
 const pad = (value) => String(value).padStart(2, '0');
 
@@ -20,40 +18,31 @@ export function formatVersion(date) {
     ].join('.');
 }
 
-// 逐段比较版本号，缺位按 0 处理
-export function compareVersions(a, b) {
-    const left = a.split('.').map(Number);
-    const right = b.split('.').map(Number);
-    for (let i = 0; i < Math.max(left.length, right.length); i += 1) {
-        const x = left[i] ?? 0;
-        const y = right[i] ?? 0;
-        if (x !== y) return x < y ? -1 : 1;
+// 读取当前版本；文件不存在时返回空串，由 nextVersion 从当前时间起步
+export function readVersion(file) {
+    try {
+        return readFileSync(file, 'utf8').trim();
+    } catch {
+        return '';
     }
-    return 0;
-}
-
-// 读出配置里的当前版本，同时返回原文供失败时还原
-export function readVersion(configPath) {
-    const source = readFileSync(configPath, 'utf8');
-    const matched = source.match(VERSION_PATTERN);
-    return matched ? { source, version: matched[2] } : null;
 }
 
 // 同一分钟内重复执行或系统时间回拨时顺延到更大的分钟，保证始终递增
 export function nextVersion(previous, date = new Date()) {
     const cursor = new Date(date);
     let version = formatVersion(cursor);
-    while (compareVersions(version, previous) <= 0) {
+    // 最多顺延 366 天：超过说明 version.txt 比系统时间还新（时钟不准或被手改），
+    // 继续往后加只会无限循环，不如直接报错让人处理
+    for (let i = 0; version <= previous; i += 1) {
+        if (i > 366 * 24 * 60) {
+            throw new Error(`version.txt (${previous}) 比系统时间 (${version}) 更新，请检查本机时钟或删除该文件`);
+        }
         cursor.setMinutes(cursor.getMinutes() + 1);
         version = formatVersion(cursor);
     }
     return version;
 }
 
-// 把新版本写回配置原文
-export function writeVersion(configPath, source, version) {
-    writeFileSync(
-        configPath,
-        source.replace(VERSION_PATTERN, (_match, prefix, _version, suffix) => `${prefix}${version}${suffix}`),
-    );
+export function writeVersion(file, version) {
+    writeFileSync(file, `${version}\n`);
 }

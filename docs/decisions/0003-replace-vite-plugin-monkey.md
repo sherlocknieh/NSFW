@@ -19,6 +19,8 @@
 - 删除 `vite-plugin-monkey` 与 `preview` 脚本；`dev` 改为 `dev:csp` 的别名，调试统一走本地服务 + 刷新页面。
 - `.dev/split.mjs` 复制 `.dev/userscript.mjs`，拆分出来的项目拿到同一套构建链。
 
+> 后续：`vite.config.js` 已按 [0004](./0004-remove-vite-config.md) 移除，元数据改由 `.dev/userscript.mjs` 从 `project.config.js` 与 `src/core/sites.js` 组装，版本号存 `.dev/version.txt`。
+
 ## 影响
 
 - 少 11 个传递依赖；产物仍是单文件 IIFE，`@match`、`@grant`、版本校验的行为不变。

@@ -14,11 +14,11 @@
 ## 目录与职责
 
 - `src/core/ElementTracker.js`：基于 `MutationObserver` 的动态 DOM 跟踪器；单例，所有 handler 共用一条监听；实例只由入口调 `disposeInstance()` 释放。
-- `src/core/sites.js`：站点列表的唯一真源，按 handler 分组登记在 `HANDLER_MATCHES`，`MATCH_PATTERNS` 是去重后的并集；构建时 `vite.config.js` 直接引用，运行期各 handler 自己按 URL 判断（如 `tekjam.js` 判 hostname + pathname），不查这张表。
+- `src/core/sites.js`：站点列表的唯一真源，按 handler 分组登记在 `HANDLER_MATCHES`，`MATCH_PATTERNS` 是去重后的并集；构建时 `.dev/userscript.mjs` 直接引用，运行期各 handler 自己按 URL 判断（如 `tekjam.js` 判 hostname + pathname），不查这张表。
 - `src/core/imagefreePrompt.js`：imagefree 提示词直传的 URL 编码/解码；提示词放在 hash 里的 base64url 中，聊天回答入口（Venice / Grok）与 imagefree handler 共用。
 - `src/core/openInBackground.js`：后台新标签打开链接；优先 `GM_openInTab(url, { active: false })`，无脚本管理器环境退回 `window.open`。
 - `src/core/pageWindow.js`：页面自己的 `window`。脚本带 `@grant`，运行在脚本管理器沙箱里；需要包装页面 `fetch` 时必须用这里的 `pageWindow.fetch`，沙箱里的 `window.fetch` 拦不到页面请求。
-- `src/assets/icon.svg`：脚本清单图标，只用于 `@icon`（`vite.config.js` 直接读文件）；深灰底警示标志：深灰盘（`#2e2e2e`）+ 红环（`#dc2626`）+ 白色 `18+`，直接体现 18 禁。深灰底在开启算法深色化（force dark）时会被白化，普通深色模式与手机默认环境不受影响，该取舍见 `known-issues.md`。`18+` 沿用已转轮廓的路径（Liberation Sans Bold，包围盒中心即 (32,32)）并等比放大居中，不受字体回退和 `dominant-baseline` 支持差异影响。
+- `src/assets/icon.svg`：脚本清单图标，只用于 `@icon`（`.dev/userscript.mjs` 直接读文件）；深灰底警示标志：深灰盘（`#2e2e2e`）+ 红环（`#dc2626`）+ 白色 `18+`，直接体现 18 禁。深灰底在开启算法深色化（force dark）时会被白化，普通深色模式与手机默认环境不受影响，该取舍见 `known-issues.md`。`18+` 沿用已转轮廓的路径（Liberation Sans Bold，包围盒中心即 (32,32)）并等比放大居中，不受字体回退和 `dominant-baseline` 支持差异影响。
 - `src/assets/pornhub-favicon.svg`：PornHub 标签页图标，只由 `src/handlers/pornhub/favicon.js` 以 `?raw` 导入；黑底白环加白色常规字重 `PH`，与脚本图标的橙底粗体 `18+` 区分，独立维护，改一边不会影响另一边。
 - `src/assets/icons/`：imagefree 标签栏的三个状态图标（`imagefree-generating/success/fail.svg`），由 `src/handlers/imagefree.js` 以 `?raw` 导入并转成 favicon 的 data URI；自带配色、固定 64×64，与按钮图标分开。
 - `src/handlers/video.js`：通用 `<video>` 处理；音量设为 50%、取消静音，并在 Musedam 页面尝试自动播放。取消静音时优先点站点自己的静音图标，让播放器状态和图标同步；站点在 `loadeddata`/`playing` 里重新静音时（如 CreatePorn）在事件分发后用微任务补解；浏览器拦下有生自动播放时退回静音继续播，首次用户手势再真正取消静音。机制见 `docs/logic/video-autoplay-unmute.md`。
@@ -39,17 +39,16 @@
 - `src/handlers/photoGrid.js`：通用图库窄屏多列（≤767px 两列）；不登记站点或容器 id，只在整页按结构特征识别图库（容器或子项被砌砖脚本写了内联定位，且子项成片是**尺寸达标的**图片——`hasThumbnail()` 按 48px 下限排除卡片图标，否则带图标的侧栏树/目录列表会被误当成图库），命中后由共享样式统一覆盖。`LAYOUT_EXCLUDED_HOSTS` 里的站点（CreatePorn / CreateAIAsian）站点自身排版已完善，handler 直接不初始化，完全不接管（原因见 `docs/logic/photo-grid-virtual-list.md`）。其余站点接管前先用 `siteOwnsLayout()` 判断站点是否已在窄屏排成 2 列（子项全部绝对定位且只有两个左偏移）；是则交还站点，避免和虚拟列表的节点回收/重排抢布局（见 `known-issues.md` 的 CreatePorn 条目）。接管后每张图仅在插入时算一次位置（`--pg-x/--pg-y`），新格子放进当前较矮的一列，已有格子不复排；高度按站点的 `--ratio` 或图片固有比例提前占位（兜底 2:3）；桌面交回站点自己的砌砖脚本。检测先做便宜结构判断再查后代；新格子只写自己的列宽；图片加载/ResizeObserver 的高度修正合并到 rAF；客户端路由移除的图库由 `activeContainers` 主动释放。实现边界见 `docs/logic/photo-grid-virtual-list.md`。
 - `src/handlers/sichang/index.js`：思畅 AI handler 的装配入口；判断 `sichang.xyz` 域名后创建 `host`（记录、选中、正在播放的音频/会话/时间线等共享状态），按依赖顺序登记各模块，清理时逆序撤销监听器与 `fetch` 包装。
 - `src/handlers/sichang/`：思畅站点的功能模块，按职责拆分（面板与布局、输入区、记录/分段、实时时间线与顺序播放、合成与重生成、官方会话接口、删除/克隆/合并/fork、Imagefree 跳转、图片提示词、消息隐藏信息、对话代码块折叠与复制、积分与官方 TTS 偏好等）。模块统一导出 `createX(host)` 并返回 `{ api, dispose }`，跨模块调用走 `host.fn()`。完整文件清单、装配顺序与选择器契约见 `docs/anchors/sichang.md`；功能行为按方向拆在 `docs/features/sichang-*.md`，入口见 `docs/features/sichang.md`。
-- `vite.config.js`：userscript 元数据、构建产物配置；`match` 引用 `src/core/sites.js`，名字与产物名引用 `project.config.js`。IIFE 打包与元数据块生成在 `.dev/userscript.mjs`。
-- `project.config.js`：项目身份的唯一真源（`id`、`name`、`description`、产物名、仓库地址）。仓库地址在正式版用来拼 `@homepageURL` / `@downloadURL` / `@updateURL`；构建链、入口的清理键都从这里读；拆分成独立项目时基本只换这个文件。
+- `project.config.js`：项目身份与脚本元数据的唯一真源（`id`、`name`、`namespace`、`description`、产物名、仓库地址、`grant`、`runAt`）。仓库地址用来拼 `@homepageURL` / `@downloadURL` / `@updateURL`；`.dev/userscript.mjs` 用它和 `src/core/sites.js` 组装元数据，构建链、入口的清理键都从这里读；拆分成独立项目时基本只换这个文件。
 - `dist/nsfw-tools.user.js`：构建产物，由构建脚本生成。
 - `.dev/`：开发构建相关代码。
-  - `version.mjs`：版本号生成、比较与读写 `vite.config.js`（`YYYY.MM.DD.HHmm`，始终递增）。
-  - `dev.mjs`：本地调试服务（watch 构建 + 本地安装页 + loader）；`npm run dev` 与 `npm run dev:csp` 都指向它。构建注入 `US_DEV_BUNDLE=1`：脚本名与正式版相同，额外授予 loader 用的 `GM_xmlhttpRequest`；主页与更新链接和正式版一致。
-  - `userscript.mjs`：自建 Vite 插件，按 lib 模式把入口打成单文件 IIFE，并生成 `==UserScript==` 元数据块（含自动补 `@grant`）；不依赖第三方 userscript 插件，不做 serve 注入。
-  - `build.mjs`：构建入口，先升版本再跑 `vite build`，产物版本号不符则还原配置；`npm run build` 指向它。
+  - `version.mjs`：版本号生成、比较与读写 `.dev/version.txt`（`YYYY.MM.DD.HHmm`，始终递增）。
+  - `dev.mjs`：本地调试服务（watch 构建 + 本地安装页 + loader）；`npm run dev` 指向它。编程式构建带 `dev` 标记：脚本名与正式版相同，额外授予 loader 用的 `GM_xmlhttpRequest` 与 `@connect`；主页与更新链接和正式版一致。
+  - `userscript.mjs`：自建 Vite 插件，按 lib 模式把入口打成单文件 IIFE，并生成 `==UserScript==` 元数据块（`match` 来自 `src/core/sites.js`，其余来自 `project.config.js`；含自动补 `@grant`）；向构建与调试脚本暴露 `buildOptions`，不依赖第三方 userscript 插件，不做 serve 注入，不读 `vite.config.js`。
+  - `build.mjs`：构建入口，用 Vite 编程式 API 构建；先升 `.dev/version.txt` 版本，产物版本号不符则还原版本文件；`npm run build` 指向它。
   - `release.mjs`：发布（升版本 → 构建 → commit → tag → push）。
   - `split.mjs`：把单个 handler 拆成独立项目（复制 core、handler 与构建链，重写站点表和项目身份）；`npm run split <id> <目录> [显示名]`。
-  - `githooks/pre-commit`：提交前构建（含自动升版本）并 `git add vite.config.js dist`。
+  - `githooks/pre-commit`：提交前构建（含自动升版本）并 `git add .dev/version.txt dist`。
   - `build/`：调试构建产物，已在 `.gitignore` 中。
 
 ## 受支持的站点
@@ -79,6 +78,6 @@
 
 机制细节见 `development.md`（开发环境、本地调试、严格 CSP、版本号规则），此处只记边界：
 
-- `vite.config.js` 的 `userscript.version` 由 `.dev/build.mjs` 在每次构建时按本地时间写入，格式 `YYYY.MM.DD.HHmm`。
+- `.dev/version.txt` 的版本号由 `.dev/build.mjs` 在每次构建时按本地时间写入，格式 `YYYY.MM.DD.HHmm`。
 - `npm run build` 升版本 + 构建；`npm run build -- --no-bump` 只构建不改版本；`npm run release "<msg>"` 升版本、构建、commit、tag、push。
 - 源码、版本号与 `dist/nsfw-tools.user.js` 始终在同一个提交里。

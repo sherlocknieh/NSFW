@@ -18,6 +18,8 @@
 - 清理协议的全局键从 `__USERSCRIPT_TEARDOWN__` 改成 `__<id>_teardown__`：同一页面上主脚本与拆分脚本同时安装时互不拆台。代价是升级瞬间旧实例不会被新版本拆掉，刷新一次即可。
 - `npm run split <id> <目录> [显示名]` 生成独立项目：复制 `src/core`、目标 handler、`.dev/` 构建链与 `vite.config.js`，重写站点表、`project.config.js`、`package.json`、README。
 
+> 后续：`vite.config.js` 已按 [0004](./0004-remove-vite-config.md) 移除，拆分项目不再复制该文件。
+
 ## 影响
 
 - 现有行为不变：`@match` 仍是 19 条（构建产物逐行比对一致），初始化顺序按 `order` 与原来相同。

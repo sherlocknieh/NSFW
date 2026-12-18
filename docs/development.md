@@ -10,7 +10,7 @@
 ```shell
 npm install
 npm run hooks   # 指向 .dev/githooks，启用提交前自动升版本 + 构建
-npm run dev     # 等同 npm run dev:csp
+npm run dev     # 本地调试服务（watch 构建 + 安装页）
 ```
 
 调试用本地服务：watch 构建到 `.dev/build/nsfw-tools.user.js`，并自动打开 `http://127.0.0.1:5174/install.user.js`（5174 被占用时自动顺延到下一个空闲端口）。脚本名与正式版相同，安装后会顶掉已装的正式版；构建只写到 `.dev/build/`，不覆盖 `dist/`，也不改版本号。首次安装后，打开/刷新目标页会从服务拉最新产物；改完代码刷新即可。
@@ -51,16 +51,16 @@ npm run split tekjam ../tekjam-tools "Tekjam Tools"
 
 ## 版本号与发布
 
-版本号在 `vite.config.js` 的 `userscript.version`，由 `.dev/build.mjs` 在构建时按本地时间生成 `YYYY.MM.DD.HHmm`，不要手改，也不要手改 `dist`。
+版本号在 `.dev/version.txt`，由 `.dev/build.mjs` 在构建时按本地时间生成 `YYYY.MM.DD.HHmm`，不要手改，也不要手改 `dist`。
 
-元数据里的 `@homepageURL` / `@downloadURL` / `@updateURL` 统一由 `project.config.js` 的 `repository` 拼出（主页为仓库地址，下载与更新指向 `raw/main/dist/` 下的产物）；正式版与 `dev:csp` 调试版都输出这三项，不在别处另写链接。
+元数据里的 `@homepageURL` / `@downloadURL` / `@updateURL` 统一由 `project.config.js` 的 `repository` 拼出（主页为仓库地址，下载与更新指向 `raw/main/dist/` 下的产物）；正式版与调试版都输出这三项，不在别处另写链接。
 
 - `npm run build`：升版本 → 构建 → 核对产物 `@version`，失败还原配置；日常构建默认就走这条
 - `npm run build -- --no-bump`：不改版本号，按现有版本构建（只验证改动、不想留版本 diff 时用）
 - `npm run build -- --dry-run`：只打印将要使用的版本号
 - 提交前钩子 `.dev/githooks/pre-commit` → `.dev/build.mjs`：升版本 → 构建，失败中断提交
 - `npm run release "feat: …"`：升版本 → 构建 → commit → tag → push；`npm run release "feat: …" -- --no-push` 只做本地提交与标签（`--` 让 npm 把参数透传给脚本），`--dry-run` 只预览版本号
-- 调试用的 `dev:csp` 直接调 `vite build --watch`，不经过升版本，避免每次重编译都改版本号
+- 调试用的 `dev` 走编程式 watch 构建，每次重编译用 `<base>.<秒级时间戳>` 组成更大的版本号，不改 `.dev/version.txt`
 
 源码、版本号与 `dist/nsfw-tools.user.js` 永远在同一个提交里。
 
