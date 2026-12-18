@@ -78,7 +78,7 @@
 
 **规避**：不要依赖浏览器是否尊重 SVG 的退出声明；`@icon` 改为 PNG 位图（由 `src/assets/icon.svg` 栅格化为 `src/assets/icon.png`），避开只针对 SVG 矢量内容的改色。若仍有浏览器对 PNG 做整图反色，白盘与黑字会一起反转，文字仍可读；真出现只刷黑字的位图反色时，再退回饱和色圆底或给文字加饱和描边兜底。另：桌面 Chrome 的 `#enable-force-dark` 在旧版本里不遵守 `only`，Android Auto Dark Theme 支持。
 
-**当前状态**：`src/assets/icon.svg` 保留白盘 + 红环 + 黑字 `18+` 作为矢量源文件，`src/assets/icon.png` 是同一图案的 128×128 8 位调色板透明 PNG，`.dev/userscript.mjs` 以 `data:image/png;base64,` 写入 `@icon`。
+**当前状态**：`src/assets/icon.svg` 保留白盘 + 红环 + 黑字 `18+` 作为矢量源文件，`src/assets/icon.png` 是同一图案的 128×128 8 位调色板透明 PNG，`.dev/userscript.mjs` 以 `data:image/png;base64,` 写入 `@icon`。2026-12-18 手机暴力猴 `2026.12.18.2104` 实测：PNG 图标黑字正常显示，问题解决。
 
 ## Tekjam 选了 Large photos 仍被改成多列
 
