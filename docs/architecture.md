@@ -40,11 +40,11 @@
 - `src/handlers/sichang/index.js`：思畅 AI handler 的装配入口；判断 `sichang.xyz` 域名后创建 `host`（记录、选中、正在播放的音频/会话/时间线等共享状态），按依赖顺序登记各模块，清理时逆序撤销监听器与 `fetch` 包装。
 - `src/handlers/sichang/`：思畅站点的功能模块，按职责拆分（面板与布局、输入区、记录/分段、实时时间线与顺序播放、合成与重生成、官方会话接口、删除/克隆/合并/fork、Imagefree 跳转、图片提示词、消息隐藏信息、对话代码块折叠与复制、积分与官方 TTS 偏好等）。模块统一导出 `createX(host)` 并返回 `{ api, dispose }`，跨模块调用走 `host.fn()`。完整文件清单、装配顺序与选择器契约见 `docs/anchors/sichang.md`；功能行为按方向拆在 `docs/features/sichang-*.md`，入口见 `docs/features/sichang.md`。
 - `vite.config.js`：userscript 元数据、构建产物配置；`match` 引用 `src/core/sites.js`，名字与产物名引用 `project.config.js`。IIFE 打包与元数据块生成在 `.dev/userscript.mjs`。
-- `project.config.js`：项目身份的唯一真源（`id`、`name`、`description`、产物名、仓库地址）。构建链、入口的清理键都从这里读；拆分成独立项目时基本只换这个文件。
+- `project.config.js`：项目身份的唯一真源（`id`、`name`、`description`、产物名、仓库地址）。仓库地址在正式版用来拼 `@homepageURL` / `@downloadURL` / `@updateURL`；构建链、入口的清理键都从这里读；拆分成独立项目时基本只换这个文件。
 - `dist/nsfw-tools.user.js`：构建产物，由构建脚本生成。
 - `.dev/`：开发构建相关代码。
   - `version.mjs`：版本号生成、比较与读写 `vite.config.js`（`YYYY.MM.DD.HHmm`，始终递增）。
-  - `dev.mjs`：本地调试服务（watch 构建 + 本地安装页 + loader）；`npm run dev` 与 `npm run dev:csp` 都指向它。构建注入 `US_DEV_BUNDLE=1`：脚本名与正式版相同，额外授予 loader 用的 `GM_xmlhttpRequest`，且不写更新地址。
+  - `dev.mjs`：本地调试服务（watch 构建 + 本地安装页 + loader）；`npm run dev` 与 `npm run dev:csp` 都指向它。构建注入 `US_DEV_BUNDLE=1`：脚本名与正式版相同，额外授予 loader 用的 `GM_xmlhttpRequest`；主页与更新链接和正式版一致。
   - `userscript.mjs`：自建 Vite 插件，按 lib 模式把入口打成单文件 IIFE，并生成 `==UserScript==` 元数据块（含自动补 `@grant`）；不依赖第三方 userscript 插件，不做 serve 注入。
   - `build.mjs`：构建入口，先升版本再跑 `vite build`，产物版本号不符则还原配置；`npm run build` 指向它。
   - `release.mjs`：发布（升版本 → 构建 → commit → tag → push）。

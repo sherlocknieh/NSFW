@@ -10,6 +10,6 @@ export default {
     description: '为各类网站修补浏览体验的油猴脚本集',
     // dist/ 下的产物文件名
     fileName: 'nsfw-tools.user.js',
-    // 发布仓库，用来拼 @downloadURL / @updateURL
+    // 发布仓库，用来拼 @homepageURL / @downloadURL / @updateURL
     repository: 'https://github.com/sherlocknieh/NSFW',
 };

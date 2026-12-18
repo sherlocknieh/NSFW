@@ -8,7 +8,7 @@
  * 此时改用 Tampermonkey 的本地文件跟踪（导入 .dev/build/ 下的调试产物并保持编辑器打开）。
  *
  * 构建时注入 US_DEV_BUNDLE=1：脚本名与正式版一致（安装后顶掉已装版本），
- * 额外授予 loader 用的 GM_xmlhttpRequest，且不写更新地址。
+ * 额外授予 loader 用的 GM_xmlhttpRequest；主页与更新链接和正式版一致。
  */
 import { spawn } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
