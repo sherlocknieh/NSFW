@@ -1,6 +1,6 @@
 // raindrop.io 触屏增强：书签卡片的操作栏只在 `.element-DxJD:hover` 下 display: grid，
 // 触屏没有悬停态，手机上等于无法管理书签；标签编辑页的删除叉同理。
-// 窄屏下卡片操作栏收成文字块 `.about-X3Q4` 右上角的 `⋯` 按钮，点它直接进入编辑页，
+// 窄屏下卡片操作栏收成文字块 `.about-X3Q4` 右上角的 `⋯` 按钮，点它触发站点原生编辑按钮，
 // 不再平铺三个操作按钮。用站点操作栏容器上的伪元素做按钮、事件委托处理点击，
 // 不往 React 管理的 about 里插节点（插进去会被重渲染抹掉）。
 // 侧栏收藏夹的排序/嵌套由站点自带的 react-beautiful-dnd 长按驱动，这里补
@@ -285,14 +285,11 @@ ${RBD_HANDLE} {
         // 只有点在容器本身（即 ⋯ 伪元素）时接管；站点原生按钮保持原行为
         if (!actions || target !== actions) return;
         const edit = actions.querySelector('[data-button="edit"]');
-        if (!edit) return;
+        if (!(edit instanceof HTMLElement)) return;
         event.preventDefault();
         event.stopPropagation();
-        if (edit instanceof HTMLAnchorElement && edit.href) {
-            window.location.href = edit.href;
-        } else if (edit instanceof HTMLElement) {
-            edit.click();
-        }
+        // 交给站点原生按钮自己的点击逻辑，走站内编辑浮层/路由而不是整页跳转
+        edit.click();
     };
 
     const onRowClick = (event) => {
