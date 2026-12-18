@@ -14,9 +14,9 @@ import { MATCH_PATTERNS } from '../src/core/sites.js';
 
 // 入口固定，换入口只改这里
 const ENTRY = 'src/main.js';
-const ICON = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
-    readFileSync(new URL('../src/assets/icon.svg', import.meta.url), 'utf8'),
-);
+const ICON = 'data:image/png;base64,' + readFileSync(
+    new URL('../src/assets/icon.png', import.meta.url),
+).toString('base64');
 
 // 扫描产物里实际引用的脚本管理器全局，自动补 @grant
 const GRANT_PATTERN = /\b(?:GM_[A-Za-z0-9_]+|unsafeWindow)\b/g;
