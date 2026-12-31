@@ -18,6 +18,9 @@ export const CONVERSATION_IMPORT_MAX_CHARS = 20000;
 export const CONVERSATION_IMPORT_MAX_MESSAGES = 500;
 // 官方聊天页顶栏：克隆按钮插在「新建对话」左侧。选择器集中在这里，站点改版时只改这一处。
 export const OFFICIAL_CHAT_HEADER_SELECTOR = 'div.h-14';
+// 消息区与侧栏都用 Base UI ScrollArea 的 data-slot，定位消息区时还要排除侧栏
+export const OFFICIAL_CHAT_SCROLL_VIEWPORT_SELECTOR = '[data-slot="scroll-area-viewport"]';
+export const OFFICIAL_SIDEBAR_SELECTOR = 'aside';
 export const OFFICIAL_HEADER_HISTORY_SELECTOR = 'button[aria-label="会话历史"], button[title="会话历史"]';
 export const OFFICIAL_NEW_CHAT_SELECTOR = 'button[aria-label="新建对话"], button[title="新建对话"]';
 export const CLONE_BUTTON_SELECTOR = 'button[data-sichang-clone]';

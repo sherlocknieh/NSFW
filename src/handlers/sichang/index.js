@@ -24,6 +24,7 @@ import { createImagefree } from './imagefree.js';
 import { createAccountStatus } from './account-status.js';
 import { createOfficialPrefs } from './official-prefs.js';
 import { createCodeFold } from './code-fold.js';
+import { createScrollTopOnOpen } from './scroll-top-on-open.js';
 
 export const manifest = { id: 'sichang', order: 80, init: initSichangHandler };
 
@@ -152,6 +153,8 @@ export default function initSichangHandler() {
     adopt(createOfficialPrefs(host));
     // 对话里的代码块默认收成两行，长代码不再把整条回答撑开
     adopt(createCodeFold());
+    // 打开或切换会话时把消息区滚回顶部
+    adopt(createScrollTopOnOpen());
 
     function syncPlaybackRateButton() {
         ui.rateCycle.textContent = `${host.playbackRate}×`;

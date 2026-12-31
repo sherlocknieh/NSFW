@@ -12,6 +12,7 @@
 | 对话代码块折叠与复制：默认一行、展开/收起、复制 | [sichang-code-fold.md](./sichang-code-fold.md) |
 | 积分与模型消耗 | [sichang-credits.md](./sichang-credits.md) |
 | 会话操作：单条删除、克隆、合并、添加/插入气泡、复刻 | [sichang-conversation-ops.md](./sichang-conversation-ops.md) |
+| 打开/切换会话自动回到顶部 | [sichang-scroll-top.md](./sichang-scroll-top.md) |
 
 按钮/类名/文案反查与模块清单见 [anchors/sichang.md](../anchors/sichang.md)。
 

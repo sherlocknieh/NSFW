@@ -94,6 +94,7 @@
 | 官方 TTS 偏好 / 默认音色 / 语速 | `createOfficialPrefs`、`PREFERENCES_PATH`、`host.synthesisRate` | `official-prefs.js`、`compose.js` |
 | 操作中旋转箭头 | `data-sichang-busy`、`setBusyIcon`、`clearBusyIcons`、`ensureBusyIconStyle` | `busy-icon.js` |
 | 官方顶栏定位 | `OFFICIAL_CHAT_HEADER_SELECTOR`（`div.h-14`）、`OFFICIAL_HEADER_HISTORY_SELECTOR`、`OFFICIAL_NEW_CHAT_SELECTOR` | `constants.js` |
+| 打开会话自动跳转顶部 / 切换会话回顶 | `OFFICIAL_CHAT_SCROLL_VIEWPORT_SELECTOR`、`OFFICIAL_SIDEBAR_SELECTOR`、`createScrollTopOnOpen`、`findMessageScroller` | `scroll-top-on-open.js`、`constants.js` |
 | 官方发送/附件按钮 | `OFFICIAL_SEND_SELECTOR`、`OFFICIAL_ATTACH_SELECTOR` | `constants.js` |
 | 每条消息操作行锚点 | `OFFICIAL_COPY_SELECTOR`（`复制消息`/`Copy message`）、`actionRowOf`、`copyButtons` | `constants.js`、`fork-message.js`、`add-bubble.js` |
 | 官方输入卡片 | `findComposer`、`textarea`、`composer.row`、`composer.send` | `official-page.js` |

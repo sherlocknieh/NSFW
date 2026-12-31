@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NSFW Tools
 // @namespace    https://github.com/sherlocknieh/
-// @version      2026.12.31.1859
+// @version      2027.01.01.0553
 // @description  为各类网站修补浏览体验的油猴脚本集
 // @icon         data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAMAAAD04JH5AAAAM1BMVEX//////////v730NDyrq7tkZHoc3PiTk7gPj7cJibQ0NCurq6Kiop0dHQuLi4CAgJSUlLIUvwUAAAAAXRSTlMAQObYZgAABNtJREFUeNrtW+uStCoMXIiA6218/6f9SsWRBKJRUU6d2vzaHZ3pJmnCLfz8/NmfXTRF7GVsHRu8w0IpmMCgMta6r1lrKpge6GdJzC2HyjpX/8ZWO1vBgxwmdKhMEjsgYSYSD3CYPA/W/QrM2WpSRF54rcGI0D0HM7mhGHxmCgo0mPoc/CwHA1kCoc63PvTCXQZK6+oi/EyhuhkHpcFeh5/M3nHCzebfdoLS2hzozNv+W+YiA6WBb75zc/ZfrTLW7bx8KQyKdb+zZhl4yGgIhsuUrjrPQOkq6dl6GXAYg8qmv3WagUqHf85v+5bOGrU5xyCNPwlaYsnYnWKQxJfCcxROMEjhOyOHnywRCDEDpavoy/Yw9pEW4hQqVGJC//XJ5jNxkPWFRP5xp5vvnZD4oWMGWtOvnXc/GwYH+rwAL7n/q8WzQowFeAs/ZnAkgyhuN/EjBgdBUNpmxo8Y2D0XRAHIgB8x2AsCkADYHPiaeNUBSHvA1f5PjTSL7wnkzToTvtZQk3bJHHBi9DuySuQCQjSTABazxLUCB+QSgA+CO3YB0JeyGmkcHDsgLz4Z4lIuUPiVjApcrMLNiwnQN7Ibad/BKJDdAcQF8YigkAQfcAB2gYu2LjDBzF1gMbMXA9wH8iXh0FCeo/0A9wGaBJvZKKum7bq+77q2ETKwKMiYAKZHJNgOn8k6/OG4fPr5fIZeRqFCTgZeAjgLN73H6cNPu09oQychgHSORYA7IYpA+21oCNJ/iIkYYBDFSiDoA82YxGjXlo9rIAZJFAwrAoUksEVgaz4msNAa2smvXSJA7TiOYxvHgM0E5BEB6kdCoEGqXJ6OkULiqIQiwJMCrEHc0qH1EQ8IIK8v8RjgmIDmVIjTkAkJDB2sktucjCHbWAQcAYtgFNMJQgJjs2k+8gAmIAgBaSdHIEhDvlXUA7BooAnQRBpAkbaIQBiceCCgBPAHiwhbCQGQEKg5AsEP+m4wpWCfKJEDeAJBb3d3CKwMhsEnirGJv/AoAd30QY5ah4JmHLx5drMF5DIS0G2QpNfRsPkkLU2ghlshGDHG0spmSOEPuTwQ9IJVAn3X+VDMKGkCnwcI+DECAmeMc34IJLCJID8BnPt8u+dEAHo6v1h7wfx3+HMiAoJEREbHMRqPJYnISVIxQyBo8vZ4FBDgUzEzGDG94DIBwxLAT2QEuvMEuOGYnZAwBEjQ5Rpgp8VYnnBEoE/MiBCeYEr2ixYGeGkaTEoX8z19+af5Qi7TznZAdHYJBCA1CKblyczWBcuCbVqO4ZhZ8c60PL0wYQnQoYDOBxjjFybM0owlEDHoJfg7S7MfSC5OeQJkcdpK8MniFBNgludNwr4Sbdqu7/s+z/Icp6K8m5TJCEQbdaW3aF7fpIp3yd7dpktslZbeqCy/VfvwZrVgv770dn35Awt6ZvX6kU35Q6vix3blDy6LH92WP7wufnxfvoAhUcPzcglH8SKW8mU85QuZMpZyRT8jLyb7pZajmE1eVlm6nK98QWP5ks7yRa3ly3rLFzYfVNa/UNq9FLfv160/W9xevry//AWH/8AVj/KXXJYrXkWv+ZS/6HSFQmZ4HwhdyTg8cdltpSC47mcfuu735cBeeKzdwxceVw7rlU+TuvIJL907VdtouP31/tXbYtd+/+z/Zf8Amu70Dr50XGEAAAAASUVORK5CYII=
 // @homepageURL  https://github.com/sherlocknieh/NSFW
@@ -1777,6 +1777,7 @@ ${RBD_HANDLE} {
 	].join(", ");
 	var CONVERSATION_IMPORT_MAX_CHARS = 2e4;
 	var OFFICIAL_CHAT_HEADER_SELECTOR = "div.h-14";
+	var OFFICIAL_CHAT_SCROLL_VIEWPORT_SELECTOR = "[data-slot=\"scroll-area-viewport\"]";
 	var OFFICIAL_NEW_CHAT_SELECTOR = "button[aria-label=\"新建对话\"], button[title=\"新建对话\"]";
 	var CLONE_BUTTON_SELECTOR = "button[data-sichang-clone]";
 	var CLONE_BUTTON_LABEL = "克隆会话";
@@ -8055,6 +8056,97 @@ button[${BUSY_ATTR}]::before {
 			dispose
 		};
 	}
+	function findMessageScroller() {
+		const candidates = [...document.querySelectorAll(OFFICIAL_CHAT_SCROLL_VIEWPORT_SELECTOR)].filter((el) => !el.closest("aside") && el.getBoundingClientRect().width > 0);
+		if (candidates.length) return candidates.reduce((best, el) => el.clientWidth * el.clientHeight > best.clientWidth * best.clientHeight ? el : best);
+		return [...document.querySelectorAll("main div")].find((el) => !el.closest("aside") && el.getBoundingClientRect().width > 0 && /(auto|scroll)/.test(getComputedStyle(el).overflowY)) || null;
+	}
+	function createScrollTopOnOpen() {
+		let pending = false;
+		let frame = 0;
+		let lastCid = readConversationId();
+		const cancelEvents = [
+			"pointerdown",
+			"wheel",
+			"touchstart",
+			"keydown"
+		];
+		function applyTop() {
+			const scroller = findMessageScroller();
+			if (!scroller) return false;
+			if (scroller.scrollTop !== 0) scroller.scrollTop = 0;
+			return true;
+		}
+		function stopPending() {
+			pending = false;
+			if (frame) cancelAnimationFrame(frame);
+			frame = 0;
+		}
+		function beginTop() {
+			stopPending();
+			pending = true;
+			const retry = () => {
+				frame = 0;
+				if (!pending || applyTop()) return;
+				frame = requestAnimationFrame(retry);
+			};
+			retry();
+		}
+		function onScroll(event) {
+			if (!pending) return;
+			const target = event.target;
+			if (!(target instanceof Element) || target !== findMessageScroller()) return;
+			if (target.scrollTop !== 0) target.scrollTop = 0;
+		}
+		function onUserInput() {
+			stopPending();
+		}
+		function syncConversation() {
+			const cid = readConversationId();
+			if (cid === lastCid) return;
+			lastCid = cid;
+			if (cid) beginTop();
+			else stopPending();
+		}
+		const originalPush = history.pushState;
+		const originalReplace = history.replaceState;
+		const pushWrapper = function(...args) {
+			const result = originalPush.apply(this, args);
+			syncConversation();
+			return result;
+		};
+		const replaceWrapper = function(...args) {
+			const result = originalReplace.apply(this, args);
+			syncConversation();
+			return result;
+		};
+		history.pushState = pushWrapper;
+		history.replaceState = replaceWrapper;
+		for (const type of cancelEvents) window.addEventListener(type, onUserInput, {
+			capture: true,
+			passive: true
+		});
+		document.addEventListener("scroll", onScroll, {
+			capture: true,
+			passive: true
+		});
+		window.addEventListener("popstate", syncConversation);
+		const unsubscribeSettled = onSettled(() => {
+			if (lastCid) beginTop();
+		});
+		return {
+			api: {},
+			dispose: () => {
+				unsubscribeSettled();
+				stopPending();
+				if (history.pushState === pushWrapper) history.pushState = originalPush;
+				if (history.replaceState === replaceWrapper) history.replaceState = originalReplace;
+				for (const type of cancelEvents) window.removeEventListener(type, onUserInput, { capture: true });
+				document.removeEventListener("scroll", onScroll, { capture: true });
+				window.removeEventListener("popstate", syncConversation);
+			}
+		};
+	}
 	var sichang_exports = __exportAll({
 		default: () => initSichangHandler,
 		manifest: () => manifest$3
@@ -8163,6 +8255,7 @@ button[${BUSY_ATTR}]::before {
 		adopt(createAccountStatus(host));
 		adopt(createOfficialPrefs(host));
 		adopt(createCodeFold());
+		adopt(createScrollTopOnOpen());
 		function syncPlaybackRateButton() {
 			ui.rateCycle.textContent = `${host.playbackRate}×`;
 			ui.rateCycle.title = `播放倍速 ${host.playbackRate}×（仅已下载音频）`;
