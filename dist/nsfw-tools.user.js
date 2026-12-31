@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NSFW Tools
 // @namespace    https://github.com/sherlocknieh/
-// @version      2026.12.31.1552
+// @version      2026.12.31.1859
 // @description  为各类网站修补浏览体验的油猴脚本集
 // @icon         data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAMAAAD04JH5AAAAM1BMVEX//////////v730NDyrq7tkZHoc3PiTk7gPj7cJibQ0NCurq6Kiop0dHQuLi4CAgJSUlLIUvwUAAAAAXRSTlMAQObYZgAABNtJREFUeNrtW+uStCoMXIiA6218/6f9SsWRBKJRUU6d2vzaHZ3pJmnCLfz8/NmfXTRF7GVsHRu8w0IpmMCgMta6r1lrKpge6GdJzC2HyjpX/8ZWO1vBgxwmdKhMEjsgYSYSD3CYPA/W/QrM2WpSRF54rcGI0D0HM7mhGHxmCgo0mPoc/CwHA1kCoc63PvTCXQZK6+oi/EyhuhkHpcFeh5/M3nHCzebfdoLS2hzozNv+W+YiA6WBb75zc/ZfrTLW7bx8KQyKdb+zZhl4yGgIhsuUrjrPQOkq6dl6GXAYg8qmv3WagUqHf85v+5bOGrU5xyCNPwlaYsnYnWKQxJfCcxROMEjhOyOHnywRCDEDpavoy/Yw9pEW4hQqVGJC//XJ5jNxkPWFRP5xp5vvnZD4oWMGWtOvnXc/GwYH+rwAL7n/q8WzQowFeAs/ZnAkgyhuN/EjBgdBUNpmxo8Y2D0XRAHIgB8x2AsCkADYHPiaeNUBSHvA1f5PjTSL7wnkzToTvtZQk3bJHHBi9DuySuQCQjSTABazxLUCB+QSgA+CO3YB0JeyGmkcHDsgLz4Z4lIuUPiVjApcrMLNiwnQN7Ibad/BKJDdAcQF8YigkAQfcAB2gYu2LjDBzF1gMbMXA9wH8iXh0FCeo/0A9wGaBJvZKKum7bq+77q2ETKwKMiYAKZHJNgOn8k6/OG4fPr5fIZeRqFCTgZeAjgLN73H6cNPu09oQychgHSORYA7IYpA+21oCNJ/iIkYYBDFSiDoA82YxGjXlo9rIAZJFAwrAoUksEVgaz4msNAa2smvXSJA7TiOYxvHgM0E5BEB6kdCoEGqXJ6OkULiqIQiwJMCrEHc0qH1EQ8IIK8v8RjgmIDmVIjTkAkJDB2sktucjCHbWAQcAYtgFNMJQgJjs2k+8gAmIAgBaSdHIEhDvlXUA7BooAnQRBpAkbaIQBiceCCgBPAHiwhbCQGQEKg5AsEP+m4wpWCfKJEDeAJBb3d3CKwMhsEnirGJv/AoAd30QY5ah4JmHLx5drMF5DIS0G2QpNfRsPkkLU2ghlshGDHG0spmSOEPuTwQ9IJVAn3X+VDMKGkCnwcI+DECAmeMc34IJLCJID8BnPt8u+dEAHo6v1h7wfx3+HMiAoJEREbHMRqPJYnISVIxQyBo8vZ4FBDgUzEzGDG94DIBwxLAT2QEuvMEuOGYnZAwBEjQ5Rpgp8VYnnBEoE/MiBCeYEr2ixYGeGkaTEoX8z19+af5Qi7TznZAdHYJBCA1CKblyczWBcuCbVqO4ZhZ8c60PL0wYQnQoYDOBxjjFybM0owlEDHoJfg7S7MfSC5OeQJkcdpK8MniFBNgludNwr4Sbdqu7/s+z/Icp6K8m5TJCEQbdaW3aF7fpIp3yd7dpktslZbeqCy/VfvwZrVgv770dn35Awt6ZvX6kU35Q6vix3blDy6LH92WP7wufnxfvoAhUcPzcglH8SKW8mU85QuZMpZyRT8jLyb7pZajmE1eVlm6nK98QWP5ks7yRa3ly3rLFzYfVNa/UNq9FLfv160/W9xevry//AWH/8AVj/KXXJYrXkWv+ZS/6HSFQmZ4HwhdyTg8cdltpSC47mcfuu735cBeeKzdwxceVw7rlU+TuvIJL907VdtouP31/tXbYtd+/+z/Zf8Amu70Dr50XGEAAAAASUVORK5CYII=
 // @homepageURL  https://github.com/sherlocknieh/NSFW
@@ -44,6 +44,254 @@
 		if (!no_symbols) __defProp(target, Symbol.toStringTag, { value: "Module" });
 		return target;
 	};
+	var ENSURE_MS$2 = 150;
+	var PEEK_LINES = 1;
+	var OVERFLOW_SLACK = 3;
+	function buildStyle({ scope, collapsedClass, peekVar, actionsSelector, toggleSelector, actionsMargin }) {
+		return `
+${`${scope ? `${scope} ` : ""}.${collapsedClass}`} {
+    max-height: var(${peekVar});
+    overflow: hidden;
+    cursor: pointer;
+}
+${actionsSelector} {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    margin: ${actionsMargin};
+}
+${actionsSelector} button {
+    display: flex;
+    width: max-content;
+    padding: 1px 10px;
+    border: 1px solid var(--border, rgba(127, 127, 127, .28));
+    border-radius: 999px;
+    background: var(--muted, rgba(127, 127, 127, .08));
+    color: var(--muted-foreground, #6b7280);
+    font: inherit;
+    font-size: 12px;
+    line-height: 20px;
+    cursor: pointer;
+    user-select: none;
+}
+${actionsSelector} button:hover {
+    color: var(--foreground, #111);
+    background: var(--border, rgba(127, 127, 127, .2));
+}
+${actionsSelector} button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 1px;
+}
+${toggleSelector}[hidden] { display: none; }
+`;
+	}
+	function createCodeFold$1({ blockSelector, mountOf = (block) => block, actionsHostOf: customActionsHostOf = null, placeActions: customPlaceActions = null, styleId, scope = "", collapsedClass, peekVar, attrs, labels = {}, copy = null, selectors = {}, canMutate = () => true, onSettled = () => () => {}, observeCharacterData = false, actionsMargin = "0.2rem 0 -0.55rem", logPrefix = "[CodeFold]" }) {
+		const actionsHostOf = customActionsHostOf || ((block) => mountOf(block)?.parentElement || null);
+		const placeActions = customPlaceActions || ((actions, block) => mountOf(block)?.insertAdjacentElement("beforebegin", actions));
+		const text = {
+			copy: labels.copy || "复制",
+			expand: labels.expand || "展开代码",
+			collapse: labels.collapse || "收起代码"
+		};
+		const actionsSelector = selectors.actions || `[${attrs.actions}]`;
+		const copySelector = selectors.copy || (copy && attrs.copy ? `button[${attrs.copy}]` : "");
+		const toggleSelector = selectors.toggle || `button[${attrs.toggle}]`;
+		const styleText = buildStyle({
+			scope,
+			collapsedClass,
+			peekVar,
+			actionsSelector,
+			toggleSelector,
+			actionsMargin
+		});
+		let nextId = 0;
+		let timer = 0;
+		function ensureStyle() {
+			if (document.getElementById(styleId)) return;
+			const style = document.createElement("style");
+			style.id = styleId;
+			style.textContent = styleText;
+			document.head.appendChild(style);
+		}
+		function codeId(block) {
+			let id = block.getAttribute(attrs.id);
+			if (!id) {
+				nextId += 1;
+				id = String(nextId);
+				block.setAttribute(attrs.id, id);
+			}
+			return id;
+		}
+		function actionsOf(block) {
+			const id = block.getAttribute(attrs.id);
+			if (!id) return null;
+			return actionsHostOf(block)?.querySelector(`${actionsSelector}[${attrs.actionsFor}="${id}"]`) || null;
+		}
+		function codeText(block) {
+			return (block.querySelector("code") || block.querySelector("pre") || block).textContent || "";
+		}
+		function firstLineTop(block) {
+			const blockTop = block.getBoundingClientRect().top;
+			const range = document.createRange();
+			const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+			for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+				const length = (node.nodeValue || "").length;
+				if (!length) continue;
+				range.setStart(node, 0);
+				range.setEnd(node, Math.min(length, 200));
+				for (const rect of range.getClientRects()) if (rect.height > 0) return rect.top - blockTop;
+			}
+			return null;
+		}
+		function peekHeight(block) {
+			const code = block.querySelector("code") || block.querySelector("pre") || block;
+			const codeStyle = getComputedStyle(code);
+			const fontSize = parseFloat(codeStyle.fontSize) || 14;
+			const lineHeight = parseFloat(codeStyle.lineHeight) || fontSize * 1.5;
+			const top = firstLineTop(block);
+			if (top !== null) return Math.max(1, Math.floor(top + lineHeight * PEEK_LINES) - 1);
+			const leading = Math.max(0, lineHeight - fontSize) / 2;
+			const blockStyle = getComputedStyle(block);
+			const paddingTop = parseFloat(blockStyle.paddingTop) || 0;
+			const border = (parseFloat(blockStyle.borderTopWidth) || 0) + (parseFloat(blockStyle.borderBottomWidth) || 0);
+			return Math.max(1, Math.floor(border + paddingTop + lineHeight * PEEK_LINES + leading) - 1);
+		}
+		function createButton(attr, label) {
+			const button = document.createElement("button");
+			button.type = "button";
+			button.setAttribute(attr, "");
+			if (label !== void 0) button.textContent = label;
+			return button;
+		}
+		function ensureActions(block, id, canFold, collapsed) {
+			let actions = actionsOf(block);
+			if (!actions) {
+				const host = actionsHostOf(block);
+				if (!host || !canMutate(host)) return null;
+				actions = document.createElement("div");
+				actions.setAttribute(attrs.actions, "");
+				actions.setAttribute(attrs.actionsFor, id);
+				if (copySelector) actions.append(createButton(attrs.copy, text.copy));
+				actions.append(createButton(attrs.toggle));
+				placeActions(actions, block);
+			}
+			const fold = actions.querySelector(toggleSelector);
+			if (!fold) return actions;
+			fold.hidden = !canFold;
+			if (canFold) {
+				const label = collapsed ? text.expand : text.collapse;
+				if (fold.textContent !== label) fold.textContent = label;
+				fold.setAttribute("aria-expanded", String(!collapsed));
+			}
+			return actions;
+		}
+		function syncBlock(block) {
+			if (!canMutate(block)) return;
+			const id = codeId(block);
+			const peek = peekHeight(block);
+			const peekValue = `${peek}px`;
+			if (block.style.getPropertyValue(peekVar) !== peekValue) block.style.setProperty(peekVar, peekValue);
+			const canFold = block.scrollHeight > peek + OVERFLOW_SLACK;
+			if (!canFold) block.removeAttribute(attrs.fold);
+			else if (!block.hasAttribute(attrs.fold)) block.setAttribute(attrs.fold, "collapsed");
+			const collapsed = canFold && block.getAttribute(attrs.fold) !== "expanded";
+			block.classList.toggle(collapsedClass, collapsed);
+			ensureActions(block, id, canFold, collapsed);
+		}
+		function toggle(block) {
+			if (!block) return;
+			const collapsed = block.getAttribute(attrs.fold) !== "expanded";
+			block.setAttribute(attrs.fold, collapsed ? "expanded" : "collapsed");
+			block.classList.toggle(collapsedClass, !collapsed);
+			const fold = actionsOf(block)?.querySelector(toggleSelector);
+			if (fold) {
+				fold.textContent = collapsed ? text.collapse : text.expand;
+				fold.setAttribute("aria-expanded", String(collapsed));
+			}
+		}
+		function blockOf(element) {
+			const id = element.closest(actionsSelector)?.getAttribute(attrs.actionsFor);
+			return id ? document.querySelector(`[${attrs.id}="${id}"]`) : null;
+		}
+		function pruneOrphanActions() {
+			const seen = new Set();
+			for (const actions of document.querySelectorAll(actionsSelector)) {
+				const id = actions.getAttribute(attrs.actionsFor);
+				const block = id ? document.querySelector(`[${attrs.id}="${id}"]`) : null;
+				const host = block?.isConnected ? actionsHostOf(block) : null;
+				if (!block || !host || !host.contains(actions) || seen.has(id)) {
+					actions.remove();
+					continue;
+				}
+				seen.add(id);
+			}
+		}
+		function ensure() {
+			ensureStyle();
+			for (const block of document.querySelectorAll(blockSelector)) try {
+				syncBlock(block);
+			} catch (error) {
+				console.warn(`${logPrefix} 折叠代码块失败`, error);
+			}
+			pruneOrphanActions();
+		}
+		function schedule() {
+			if (timer) return;
+			timer = window.setTimeout(() => {
+				timer = 0;
+				ensure();
+			}, ENSURE_MS$2);
+		}
+		function onClick(event) {
+			const target = event.target;
+			if (!(target instanceof Element)) return;
+			if (copySelector) {
+				const copyButton = target.closest(copySelector);
+				if (copyButton) {
+					event.preventDefault();
+					event.stopPropagation();
+					const block = blockOf(copyButton);
+					if (block) copy(copyButton, codeText(block));
+					return;
+				}
+			}
+			const fold = target.closest(toggleSelector);
+			if (fold) {
+				event.preventDefault();
+				event.stopPropagation();
+				toggle(blockOf(fold));
+				return;
+			}
+			const block = target.closest(blockSelector);
+			if (!block || !block.classList.contains(collapsedClass)) return;
+			if (!window.getSelection()?.isCollapsed) return;
+			toggle(block);
+		}
+		ensure();
+		document.addEventListener("click", onClick, { capture: true });
+		const observer = new MutationObserver(schedule);
+		observer.observe(document.body, {
+			childList: true,
+			subtree: true,
+			characterData: observeCharacterData
+		});
+		const unsubscribeSettled = onSettled(schedule);
+		return { dispose() {
+			document.removeEventListener("click", onClick, { capture: true });
+			observer.disconnect();
+			unsubscribeSettled?.();
+			if (timer) window.clearTimeout(timer);
+			timer = 0;
+			document.getElementById(styleId)?.remove();
+			for (const block of document.querySelectorAll(`[${attrs.id}]`)) {
+				block.classList.remove(collapsedClass);
+				block.removeAttribute(attrs.fold);
+				block.removeAttribute(attrs.id);
+				block.style.removeProperty(peekVar);
+			}
+			for (const actions of document.querySelectorAll(actionsSelector)) actions.remove();
+		} };
+	}
 	var ElementTracker = class ElementTracker {
 		constructor() {
 			if (ElementTracker.instance) return ElementTracker.instance;
@@ -224,7 +472,13 @@
 		actions: ".minds-chat-message-actions",
 		message: ".assistant",
 		codeblocks: "div.codeblock",
-		code: "pre code, pre"
+		code: "pre code, pre",
+		codeFold: {
+			blocks: "div.codeblock > div:last-child",
+			mount: "div.codeblock",
+			header: ".code-block-header",
+			buttonGroup: "[role=\"group\"]"
+		}
 	}, {
 		host: "grok.com",
 		actions: "[data-testid=\"response-footer-actions\"]",
@@ -289,6 +543,43 @@
 			dispose
 		};
 	}
+	function createCodeBlockFold(config) {
+		const cardOf = (block) => block.closest(config.codeFold.mount);
+		const headerOf = (block) => cardOf(block)?.querySelector(config.codeFold.header) || null;
+		return createCodeFold$1({
+			blockSelector: config.codeFold.blocks,
+			mountOf: (block) => cardOf(block) || block,
+			actionsHostOf: (block) => headerOf(block) || cardOf(block)?.parentElement || null,
+			placeActions: (actions, block) => {
+				const header = headerOf(block);
+				if (!header) {
+					cardOf(block)?.insertAdjacentElement("beforebegin", actions);
+					return;
+				}
+				const group = header.querySelector(config.codeFold.buttonGroup);
+				if (group) group.insertAdjacentElement("beforebegin", actions);
+				else header.append(actions);
+			},
+			styleId: "venice-code-fold-style",
+			scope: config.codeFold.mount,
+			collapsedClass: "venice-code-collapsed",
+			peekVar: "--venice-code-peek",
+			attrs: {
+				fold: "data-venice-code-fold",
+				id: "data-venice-code-id",
+				actions: "data-venice-code-actions",
+				actionsFor: "data-venice-code-for",
+				toggle: "data-venice-code-toggle"
+			},
+			labels: {
+				expand: "展开代码",
+				collapse: "收起代码"
+			},
+			observeCharacterData: true,
+			actionsMargin: "0",
+			logPrefix: "[NSFWTools]"
+		});
+	}
 	var manifest$10 = {
 		id: "chatImagefree",
 		order: 60,
@@ -298,9 +589,13 @@
 		const { hostname } = window.location;
 		const config = SITE_CONFIGS.find((site) => hostname === site.host || hostname.endsWith(`.${site.host}`));
 		if (!config) return;
-		const { decorateActions, dispose } = createDecorator(config);
+		const { decorateActions, dispose: disposeDecorator } = createDecorator(config);
+		const codeFold = config.codeFold ? createCodeBlockFold(config) : null;
 		new ElementTracker().track(config.actions, decorateActions);
-		return dispose;
+		return () => {
+			codeFold?.dispose();
+			disposeDecorator();
+		};
 	}
 	var createporn_exports = __exportAll({
 		default: () => initCreatepornHandler,
@@ -4280,8 +4575,8 @@ button[data-sichang-go]:disabled { opacity: .4 !important; cursor: default !impo
 		};
 	}
 	var BUSY_ATTR = "data-sichang-busy";
-	var STYLE_ID$5 = "sichang-busy-icon-style";
-	var CSS$5 = `
+	var STYLE_ID$4 = "sichang-busy-icon-style";
+	var CSS$4 = `
 @keyframes sichang-busy-spin { to { transform: rotate(360deg); } }
 button[${BUSY_ATTR}] {
     --sichang-busy-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8'/%3E%3Cpath d='M21 3v5h-5'/%3E%3C/svg%3E");
@@ -4304,10 +4599,10 @@ button[${BUSY_ATTR}]::before {
 }
 `;
 	function ensureBusyIconStyle() {
-		if (document.getElementById(STYLE_ID$5)) return;
+		if (document.getElementById(STYLE_ID$4)) return;
 		const style = document.createElement("style");
-		style.id = STYLE_ID$5;
-		style.textContent = CSS$5;
+		style.id = STYLE_ID$4;
+		style.textContent = CSS$4;
 		document.head.appendChild(style);
 	}
 	function setBusyIcon(button, busy) {
@@ -5071,8 +5366,8 @@ button[${BUSY_ATTR}]::before {
     </svg>
 `;
 	var ITEM_SELECTOR = "[data-sichang-merge-id]";
-	var STYLE_ID$4 = "sichang-merge-dialog-style";
-	var CSS$4 = `
+	var STYLE_ID$3 = "sichang-merge-dialog-style";
+	var CSS$3 = `
 .sichang-merge-dialog {
     position: fixed;
     inset: 0;
@@ -5366,10 +5661,10 @@ button[${BUSY_ATTR}]::before {
 			}, 120);
 		}
 		function ensureDialogStyle() {
-			if (document.getElementById(STYLE_ID$4)) return;
+			if (document.getElementById(STYLE_ID$3)) return;
 			const style = document.createElement("style");
-			style.id = STYLE_ID$4;
-			style.textContent = CSS$4;
+			style.id = STYLE_ID$3;
+			style.textContent = CSS$3;
 			document.head.appendChild(style);
 		}
 		function closeDialog() {
@@ -5574,15 +5869,15 @@ button[${BUSY_ATTR}]::before {
 				closeDialog();
 				button?.remove();
 				button = null;
-				document.getElementById(STYLE_ID$4)?.remove();
+				document.getElementById(STYLE_ID$3)?.remove();
 				clearBusyIcons();
 			}
 		};
 	}
-	var STYLE_ID$3 = "sichang-message-picker-style";
+	var STYLE_ID$2 = "sichang-message-picker-style";
 	var CONVERSATION_SELECTOR = "[data-sichang-picker-cid]";
 	var MESSAGE_SELECTOR = "[data-sichang-picker-message]";
-	var CSS$3 = `
+	var CSS$2 = `
 .sichang-picker-dialog {
     position: fixed;
     inset: 0;
@@ -5772,16 +6067,16 @@ button[${BUSY_ATTR}]::before {
 		if (!text) return "（空消息）";
 		return text.length > 80 ? `${text.slice(0, 80)}…` : text;
 	}
-	function ensureStyle$3() {
-		if (document.getElementById(STYLE_ID$3)) return false;
+	function ensureStyle$2() {
+		if (document.getElementById(STYLE_ID$2)) return false;
 		const style = document.createElement("style");
-		style.id = STYLE_ID$3;
-		style.textContent = CSS$3;
+		style.id = STYLE_ID$2;
+		style.textContent = CSS$2;
 		document.head.appendChild(style);
 		return true;
 	}
 	function pickMessage() {
-		const createdStyle = ensureStyle$3();
+		const createdStyle = ensureStyle$2();
 		const currentCid = readConversationId();
 		return new Promise((resolve) => {
 			let settled = false;
@@ -5803,7 +6098,7 @@ button[${BUSY_ATTR}]::before {
 				requestToken += 1;
 				window.removeEventListener("keydown", onKeyDown, true);
 				dialog.remove();
-				if (createdStyle) document.getElementById(STYLE_ID$3)?.remove();
+				if (createdStyle) document.getElementById(STYLE_ID$2)?.remove();
 				resolve(value);
 			}
 			function buildHead(title, back) {
@@ -6816,10 +7111,10 @@ button[${BUSY_ATTR}]::before {
 			button.textContent = "复制";
 		}, RESET_MS);
 	}
-	var STYLE_ID$2 = "sichang-image-prompt-style";
+	var STYLE_ID$1 = "sichang-image-prompt-style";
 	var CAPTION_ATTR = IMAGE_PROMPT_ATTR;
-	var ENSURE_MS$2 = 120;
-	var CSS$2 = `
+	var ENSURE_MS$1 = 120;
+	var CSS$1 = `
 .sichang-image-prompt {
     box-sizing: border-box;
     font-size: 12px;
@@ -6888,11 +7183,11 @@ button[${BUSY_ATTR}]::before {
     overflow: hidden;
 }
 `;
-	function ensureStyle$2() {
-		if (document.getElementById(STYLE_ID$2)) return;
+	function ensureStyle$1() {
+		if (document.getElementById(STYLE_ID$1)) return;
 		const style = document.createElement("style");
-		style.id = STYLE_ID$2;
-		style.textContent = CSS$2;
+		style.id = STYLE_ID$1;
+		style.textContent = CSS$1;
 		document.head.appendChild(style);
 	}
 	function logIdOf(image) {
@@ -7044,7 +7339,7 @@ button[${BUSY_ATTR}]::before {
 			state.timer = window.setTimeout(() => {
 				state.timer = 0;
 				ensureCaptions();
-			}, ENSURE_MS$2);
+			}, ENSURE_MS$1);
 		}
 		function isChatImageRequest(url) {
 			if (!url) return false;
@@ -7054,7 +7349,7 @@ button[${BUSY_ATTR}]::before {
 				return false;
 			}
 		}
-		ensureStyle$2();
+		ensureStyle$1();
 		ensureCaptions();
 		const originalFetch = pageWindow.fetch;
 		pageWindow.fetch = function(input) {
@@ -7087,21 +7382,21 @@ button[${BUSY_ATTR}]::before {
 				unsubscribeSettled();
 				if (state.timer) window.clearTimeout(state.timer);
 				state.timer = 0;
-				document.getElementById(STYLE_ID$2)?.remove();
+				document.getElementById(STYLE_ID$1)?.remove();
 				for (const caption of document.querySelectorAll(`[${CAPTION_ATTR}]`)) caption.remove();
 			}
 		};
 	}
-	var STYLE_ID$1 = "sichang-message-insights-style";
+	var STYLE_ID = "sichang-message-insights-style";
 	var BLOCK_ATTR = "data-sichang-image-suggestions";
 	var CHIP_ATTR = "data-sichang-variant-model";
-	var ENSURE_MS$1 = 150;
+	var ENSURE_MS = 150;
 	var KIND_LABELS = {
 		scene: "场景",
 		selfie: "自拍",
 		edit: "改图"
 	};
-	var CSS$1 = `
+	var CSS = `
 .sichang-image-suggestions {
     margin-top: 6px;
     border: 1px solid var(--border, rgba(127, 127, 127, .28));
@@ -7205,11 +7500,11 @@ button[${BUSY_ATTR}]::before {
     text-overflow: ellipsis;
 }
 `;
-	function ensureStyle$1() {
-		if (document.getElementById(STYLE_ID$1)) return;
+	function ensureStyle() {
+		if (document.getElementById(STYLE_ID)) return;
 		const style = document.createElement("style");
-		style.id = STYLE_ID$1;
-		style.textContent = CSS$1;
+		style.id = STYLE_ID;
+		style.textContent = CSS;
 		document.head.appendChild(style);
 	}
 	function fullMessageOf(group) {
@@ -7415,7 +7710,7 @@ button[${BUSY_ATTR}]::before {
 	function createMessageInsights() {
 		let timer = 0;
 		function ensure() {
-			ensureStyle$1();
+			ensureStyle();
 			for (const group of document.querySelectorAll(OFFICIAL_MESSAGE_GROUP_SELECTOR)) try {
 				syncMessage(group);
 			} catch (error) {
@@ -7427,7 +7722,7 @@ button[${BUSY_ATTR}]::before {
 			timer = window.setTimeout(() => {
 				timer = 0;
 				ensure();
-			}, ENSURE_MS$1);
+			}, ENSURE_MS);
 		}
 		ensure();
 		const observer = new MutationObserver(schedule);
@@ -7443,7 +7738,7 @@ button[${BUSY_ATTR}]::before {
 				unsubscribeSettled();
 				if (timer) window.clearTimeout(timer);
 				timer = 0;
-				document.getElementById(STYLE_ID$1)?.remove();
+				document.getElementById(STYLE_ID)?.remove();
 				for (const node of document.querySelectorAll(`[${BLOCK_ATTR}], [${CHIP_ATTR}]`)) node.remove();
 			}
 		};
@@ -7725,216 +8020,39 @@ button[${BUSY_ATTR}]::before {
 			}
 		};
 	}
-	var STYLE_ID = "sichang-code-fold-style";
-	var FOLD_ATTR = "data-sichang-code-fold";
-	var ID_ATTR = "data-sichang-code-id";
-	var ACTIONS_ATTR = "data-sichang-code-actions";
-	var ACTIONS_FOR_ATTR = "data-sichang-code-for";
-	var COPY_ATTR = "data-sichang-code-copy";
-	var TOGGLE_ATTR = "data-sichang-code-toggle";
-	var COLLAPSED_CLASS = "sichang-code-collapsed";
-	var ENSURE_MS = 150;
-	var PEEK_LINES = 1;
-	var OVERFLOW_SLACK = 3;
-	var CSS = `
-.chat-message-markdown .sichang-code-collapsed {
-    max-height: var(--sichang-code-peek);
-    overflow: hidden;
-    cursor: pointer;
-}
-${CODE_ACTIONS_SELECTOR} {
-    display: flex;
-    justify-content: flex-end;
-    gap: 6px;
-    margin: 0.2rem 0 -0.55rem;
-}
-${CODE_ACTIONS_SELECTOR} button {
-    display: flex;
-    width: max-content;
-    padding: 1px 10px;
-    border: 1px solid var(--border, rgba(127, 127, 127, .28));
-    border-radius: 999px;
-    background: var(--muted, rgba(127, 127, 127, .08));
-    color: var(--muted-foreground, #6b7280);
-    font: inherit;
-    font-size: 12px;
-    line-height: 20px;
-    cursor: pointer;
-    user-select: none;
-}
-${CODE_ACTIONS_SELECTOR} button:hover {
-    color: var(--foreground, #111);
-    background: var(--border, rgba(127, 127, 127, .2));
-}
-${CODE_FOLD_TOGGLE_SELECTOR}[hidden] { display: none; }
-`;
-	var nextCodeId = 0;
-	function ensureStyle() {
-		if (document.getElementById(STYLE_ID)) return;
-		const style = document.createElement("style");
-		style.id = STYLE_ID;
-		style.textContent = CSS;
-		document.head.appendChild(style);
-	}
-	function codeId(pre) {
-		let id = pre.getAttribute(ID_ATTR);
-		if (!id) {
-			nextCodeId += 1;
-			id = String(nextCodeId);
-			pre.setAttribute(ID_ATTR, id);
-		}
-		return id;
-	}
-	function actionsOf(pre) {
-		const id = pre.getAttribute(ID_ATTR);
-		if (!id) return null;
-		return pre.parentElement?.querySelector(`[data-sichang-code-actions][${ACTIONS_FOR_ATTR}="${id}"]`) || null;
-	}
-	function codeText(pre) {
-		return (pre.querySelector("code") || pre).textContent || "";
-	}
-	function firstLineTop(block) {
-		const blockTop = block.getBoundingClientRect().top;
-		const range = document.createRange();
-		const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
-		for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-			const length = (node.nodeValue || "").length;
-			if (!length) continue;
-			range.setStart(node, 0);
-			range.setEnd(node, Math.min(length, 200));
-			for (const rect of range.getClientRects()) if (rect.height > 0) return rect.top - blockTop;
-		}
-		return null;
-	}
-	function peekHeight(pre) {
-		const code = pre.querySelector("code") || pre;
-		const codeStyle = getComputedStyle(code);
-		const fontSize = parseFloat(codeStyle.fontSize) || 14;
-		const lineHeight = parseFloat(codeStyle.lineHeight) || fontSize * 1.5;
-		const top = firstLineTop(pre);
-		if (top !== null) return Math.max(1, Math.floor(top + lineHeight * PEEK_LINES) - 1);
-		const leading = Math.max(0, lineHeight - fontSize) / 2;
-		const preStyle = getComputedStyle(pre);
-		const paddingTop = parseFloat(preStyle.paddingTop) || 0;
-		const border = (parseFloat(preStyle.borderTopWidth) || 0) + (parseFloat(preStyle.borderBottomWidth) || 0);
-		return Math.max(1, Math.floor(border + paddingTop + lineHeight * PEEK_LINES + leading) - 1);
-	}
-	function ensureActions(pre, id, canFold, collapsed) {
-		let actions = actionsOf(pre);
-		if (!actions) {
-			if (!pre.parentElement || !canMutate(pre.parentElement)) return null;
-			actions = document.createElement("div");
-			actions.setAttribute(ACTIONS_ATTR, "");
-			actions.setAttribute(ACTIONS_FOR_ATTR, id);
-			actions.innerHTML = `
-            <button type="button" ${COPY_ATTR}>复制</button>
-            <button type="button" ${TOGGLE_ATTR}></button>
-        `;
-			pre.insertAdjacentElement("beforebegin", actions);
-		}
-		const fold = actions.querySelector(CODE_FOLD_TOGGLE_SELECTOR);
-		if (!fold) return actions;
-		fold.hidden = !canFold;
-		if (canFold) {
-			const label = collapsed ? "展开代码" : "收起代码";
-			if (fold.textContent !== label) fold.textContent = label;
-			fold.setAttribute("aria-expanded", String(!collapsed));
-		}
-		return actions;
-	}
-	function syncBlock(pre) {
-		if (!canMutate(pre)) return;
-		const id = codeId(pre);
-		const peek = peekHeight(pre);
-		const peekValue = `${peek}px`;
-		if (pre.style.getPropertyValue("--sichang-code-peek") !== peekValue) pre.style.setProperty("--sichang-code-peek", peekValue);
-		const canFold = pre.scrollHeight > peek + OVERFLOW_SLACK;
-		if (!canFold) pre.removeAttribute(FOLD_ATTR);
-		else if (!pre.hasAttribute(FOLD_ATTR)) pre.setAttribute(FOLD_ATTR, "collapsed");
-		const collapsed = canFold && pre.getAttribute(FOLD_ATTR) !== "expanded";
-		pre.classList.toggle(COLLAPSED_CLASS, collapsed);
-		ensureActions(pre, id, canFold, collapsed);
-	}
-	function toggle(pre) {
-		if (!pre) return;
-		const collapsed = pre.getAttribute(FOLD_ATTR) !== "expanded";
-		pre.setAttribute(FOLD_ATTR, collapsed ? "expanded" : "collapsed");
-		pre.classList.toggle(COLLAPSED_CLASS, !collapsed);
-		const fold = actionsOf(pre)?.querySelector(CODE_FOLD_TOGGLE_SELECTOR);
-		if (fold) {
-			fold.textContent = collapsed ? "收起代码" : "展开代码";
-			fold.setAttribute("aria-expanded", String(collapsed));
-		}
-	}
-	function preOf(element) {
-		const id = element.closest(CODE_ACTIONS_SELECTOR)?.getAttribute(ACTIONS_FOR_ATTR);
-		return id ? document.querySelector(`[${ID_ATTR}="${id}"]`) : null;
-	}
 	function createCodeFold() {
-		let timer = 0;
-		function ensure() {
-			ensureStyle();
-			for (const pre of document.querySelectorAll(CHAT_CODE_BLOCK_SELECTOR)) try {
-				syncBlock(pre);
-			} catch (error) {
-				console.warn("[SichangTools] 折叠代码块失败", error);
-			}
-		}
-		function schedule() {
-			if (timer) return;
-			timer = window.setTimeout(() => {
-				timer = 0;
-				ensure();
-			}, ENSURE_MS);
-		}
-		function onClick(event) {
-			const target = event.target;
-			if (!(target instanceof Element)) return;
-			const copy = target.closest(CODE_COPY_SELECTOR);
-			if (copy) {
-				event.preventDefault();
-				event.stopPropagation();
-				const pre = preOf(copy);
-				if (pre) copyWithFeedback(copy, codeText(pre));
-				return;
-			}
-			const fold = target.closest(CODE_FOLD_TOGGLE_SELECTOR);
-			if (fold) {
-				event.preventDefault();
-				event.stopPropagation();
-				toggle(preOf(fold));
-				return;
-			}
-			const block = target.closest(CHAT_CODE_BLOCK_SELECTOR);
-			if (!block || !block.classList.contains(COLLAPSED_CLASS)) return;
-			if (!window.getSelection()?.isCollapsed) return;
-			toggle(block);
-		}
-		ensure();
-		document.addEventListener("click", onClick, { capture: true });
-		const observer = new MutationObserver(schedule);
-		observer.observe(document.body, {
-			childList: true,
-			subtree: true
+		const { dispose } = createCodeFold$1({
+			blockSelector: CHAT_CODE_BLOCK_SELECTOR,
+			styleId: "sichang-code-fold-style",
+			scope: ".chat-message-markdown",
+			collapsedClass: "sichang-code-collapsed",
+			peekVar: "--sichang-code-peek",
+			attrs: {
+				fold: "data-sichang-code-fold",
+				id: "data-sichang-code-id",
+				actions: "data-sichang-code-actions",
+				actionsFor: "data-sichang-code-for",
+				copy: "data-sichang-code-copy",
+				toggle: "data-sichang-code-toggle"
+			},
+			selectors: {
+				actions: CODE_ACTIONS_SELECTOR,
+				copy: CODE_COPY_SELECTOR,
+				toggle: CODE_FOLD_TOGGLE_SELECTOR
+			},
+			labels: {
+				copy: "复制",
+				expand: "展开代码",
+				collapse: "收起代码"
+			},
+			copy: copyWithFeedback,
+			canMutate,
+			onSettled,
+			logPrefix: "[SichangTools]"
 		});
-		const unsubscribeSettled = onSettled(schedule);
 		return {
 			api: {},
-			dispose: () => {
-				document.removeEventListener("click", onClick, { capture: true });
-				observer.disconnect();
-				unsubscribeSettled();
-				if (timer) window.clearTimeout(timer);
-				timer = 0;
-				document.getElementById(STYLE_ID)?.remove();
-				for (const pre of document.querySelectorAll(`[${ID_ATTR}]`)) {
-					pre.classList.remove(COLLAPSED_CLASS);
-					pre.removeAttribute(FOLD_ATTR);
-					pre.removeAttribute(ID_ATTR);
-					pre.style.removeProperty("--sichang-code-peek");
-				}
-				for (const actions of document.querySelectorAll(CODE_ACTIONS_SELECTOR)) actions.remove();
-			}
+			dispose
 		};
 	}
 	var sichang_exports = __exportAll({

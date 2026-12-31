@@ -27,6 +27,7 @@ audience: [developer, agent]
 ## Venice / Grok
 
 - 回答操作栏加 Imagefree 按钮：该回答的全部代码块各开一个后台 Imagefree 标签，没有代码块时用回答正文。详见 [chat-imagefree.md](./chat-imagefree.md)。
+- Venice 对话代码块默认折叠成一行，点击展开/收起；保留站点语言标签与复制按钮。详见 [venice-code-fold.md](./venice-code-fold.md)。
 
 ## [思畅 AI](sichang.xyz)
 

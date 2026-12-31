@@ -14,6 +14,7 @@
 ## 目录与职责
 
 - `src/core/ElementTracker.js`：基于 `MutationObserver` 的动态 DOM 跟踪器；单例，所有 handler 共用一条监听；实例只由入口调 `disposeInstance()` 释放。
+- `src/core/codeFold.js`：思畅与 Venice 共用的对话代码块折叠核心；按实际行高收起一行、插入展开/收起操作行、处理复制回调、流式重绘补回与清理，站点通过配置传入选择器、属性名和文案。
 - `src/core/sites.js`：站点列表的唯一真源，按 handler 分组登记在 `HANDLER_MATCHES`，`MATCH_PATTERNS` 是去重后的并集；构建时 `.dev/userscript.mjs` 直接引用，运行期各 handler 自己按 URL 判断（如 `tekjam.js` 判 hostname + pathname），不查这张表。
 - `src/core/imagefreePrompt.js`：imagefree 提示词直传的 URL 编码/解码；提示词放在 hash 里的 base64url 中，聊天回答入口（Venice / Grok）与 imagefree handler 共用。
 - `src/core/openInBackground.js`：后台新标签打开链接；优先 `GM_openInTab(url, { active: false })`，无脚本管理器环境退回 `window.open`。
@@ -33,7 +34,7 @@
 - `src/handlers/greasyfork.js`：在 GreasyFork 与 SleazyFork 页面之间添加互链。
 - `src/handlers/tekjam.js`：在 Tekjam 相册页恢复移动端视图切换控件，并让图片列表使用响应式多列瀑布流（默认 4 列，中等宽度 3 列，窄屏 2 列）；选择 Large photos 时尊重页面的 `data-aview="large"` 状态并恢复单列。
 - `src/handlers/imagefree.js`：imagefree 生成器增强；提示词框随内容长高（82–320px，超出框内滚动），生成结果预览框按图片原生比例撑开并完整显示图片；从外站链接的 `#nsfw_prompt=` 回填提示词；生成中在标签栏显示静态绿色进度环，成功显示对勾，失败显示黄色圆形感叹号。
-- `src/handlers/chatImagefree.js`：聊天回答增强，Venice 与 Grok 共用；按域名选站点契约，在回答操作栏加一键按钮（该回答的全部代码块各开一个后台 imagefree 标签，没有代码块时用回答正文）。契约表见 `docs/features/chat-imagefree.md`。
+- `src/handlers/chatImagefree.js`：聊天回答增强，Venice 与 Grok 共用；按域名选站点契约，在回答操作栏加一键按钮（该回答的全部代码块各开一个后台 imagefree 标签，没有代码块时用回答正文）；Venice 另启用代码块默认折叠（折叠按钮放进代码卡片头部，保留站点复制按钮）。契约表见 `docs/features/chat-imagefree.md`，折叠见 `docs/features/venice-code-fold.md`。
 - `src/handlers/createporn.js`：CreatePorn 创建页的标签分类栏首次出现时自动折叠；按分类头结构识别，不依赖多语言文案。见 `docs/features/createporn.md`。
 - `src/handlers/raindrop.js`：raindrop.io 触屏增强；站点把书签操作栏和标签删除叉都挂在 `:hover` 上，触屏无法管理，脚本用一段媒体查询隐藏操作栏，在卡片右上角用 `article.element-DxJD::after` 伪元素放 `⋯` 并委托点击触发原生编辑按钮，不插入 DOM。另给侧栏收藏夹的 rbd 长按拖拽补长按窗口内的手指抖动容错，在虚拟列表把原节点替换成克隆后把触摸事件转发回页面（否则第一次长按拖不动），并在拖拽期间冻结侧栏自动滚动。见 `docs/features/raindrop.md`。
 - `src/handlers/zhihu.js`：知乎私信提醒移除；隐藏页头「私信」入口上的未读数字徽标并去掉 `aria-label` 条数，保留入口；监听 `<title>` 变化剥离 `(N 封私信)` 前缀。见 `docs/features/zhihu.md`。

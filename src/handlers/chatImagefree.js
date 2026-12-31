@@ -1,3 +1,4 @@
+import { createCodeFold } from '../core/codeFold.js';
 import ElementTracker from '../core/ElementTracker.js';
 import { buildImagefreePromptUrl } from '../core/imagefreePrompt.js';
 import openInBackground from '../core/openInBackground.js';
@@ -11,7 +12,9 @@ const STRIP_SELECTOR = 'button, svg, script, style';
 
 // 站点契约：改版只改这里。actions 是回答底部的操作栏；message 由操作栏反查所属回答，
 // 用户消息没有匹配的祖先，所以天然不会加按钮；bar 是按钮实际插入的容器（缺省为 actions）；
-// codeblocks 与 code 分别是代码块容器和取文本的节点。
+// codeblocks 与 code 分别是代码块容器和取文本的节点；codeFold 可选，blocks 是要收起的代码区、
+// mount 是代码卡片容器、header 是卡片头部，折叠按钮放进头部并与官方复制按钮同排。
+// Venice 的滚动条和横向滚动都在卡片内容 div 上，直接收起 pre 会留下滚动条，所以折叠内容 div。
 const SITE_CONFIGS = [
     {
         host: 'venice.ai',
@@ -19,6 +22,12 @@ const SITE_CONFIGS = [
         message: '.assistant',
         codeblocks: 'div.codeblock',
         code: 'pre code, pre',
+        codeFold: {
+            blocks: 'div.codeblock > div:last-child',
+            mount: 'div.codeblock',
+            header: '.code-block-header',
+            buttonGroup: '[role="group"]',
+        },
     },
     {
         host: 'grok.com',
@@ -100,6 +109,45 @@ function createDecorator(config) {
     return { decorateActions, dispose };
 }
 
+// Venice 对话里的代码块默认收成一行；折叠按钮放进卡片头部的官方按钮组前面
+function createCodeBlockFold(config) {
+    const cardOf = block => block.closest(config.codeFold.mount);
+    const headerOf = block => cardOf(block)?.querySelector(config.codeFold.header) || null;
+    return createCodeFold({
+        blockSelector: config.codeFold.blocks,
+        mountOf: block => cardOf(block) || block,
+        actionsHostOf: block => headerOf(block) || cardOf(block)?.parentElement || null,
+        placeActions: (actions, block) => {
+            const header = headerOf(block);
+            if (!header) {
+                cardOf(block)?.insertAdjacentElement('beforebegin', actions);
+                return;
+            }
+            const group = header.querySelector(config.codeFold.buttonGroup);
+            if (group) group.insertAdjacentElement('beforebegin', actions);
+            else header.append(actions);
+        },
+        styleId: 'venice-code-fold-style',
+        scope: config.codeFold.mount,
+        collapsedClass: 'venice-code-collapsed',
+        peekVar: '--venice-code-peek',
+        attrs: {
+            fold: 'data-venice-code-fold',
+            id: 'data-venice-code-id',
+            actions: 'data-venice-code-actions',
+            actionsFor: 'data-venice-code-for',
+            toggle: 'data-venice-code-toggle',
+        },
+        labels: {
+            expand: '展开代码',
+            collapse: '收起代码',
+        },
+        observeCharacterData: true,
+        actionsMargin: '0',
+        logPrefix: '[NSFWTools]',
+    });
+}
+
 export const manifest = { id: 'chatImagefree', order: 60, init: initChatImagefreeHandler };
 
 export default function initChatImagefreeHandler() {
@@ -107,9 +155,13 @@ export default function initChatImagefreeHandler() {
     const config = SITE_CONFIGS.find(site => hostname === site.host || hostname.endsWith(`.${site.host}`));
     if (!config) return;
 
-    const { decorateActions, dispose } = createDecorator(config);
+    const { decorateActions, dispose: disposeDecorator } = createDecorator(config);
+    const codeFold = config.codeFold ? createCodeBlockFold(config) : null;
     const tracker = new ElementTracker();
     tracker.track(config.actions, decorateActions);
 
-    return dispose;
+    return () => {
+        codeFold?.dispose();
+        disposeDecorator();
+    };
 }

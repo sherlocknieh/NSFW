@@ -1,6 +1,6 @@
 # 思畅 AI：对话代码块折叠与复制
 
-所属站点见 [sichang.md](./sichang.md)。
+所属站点见 [sichang.md](./sichang.md)。折叠核心在 `src/core/codeFold.js`，本页只记思畅的接入契约与行为。
 
 - 官方消息里的代码块直接铺开，也没有复制入口。脚本给每个 `.chat-message-markdown pre` 和 `.chat-message-markdown .chat-status-panel` 上方补一行操作：「复制」，长内容再加「展开代码 / 收起代码」。
 - 官方会把 fenced code 分两种渲染：识别为代码时用 `pre`，中文提示词模板等非代码文本会换成 `.chat-status-panel`；两种都按代码块处理。
