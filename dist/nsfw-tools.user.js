@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NSFW Tools
 // @namespace    https://github.com/sherlocknieh/
-// @version      2026.12.18.2106
+// @version      2026.12.31.1552
 // @description  为各类网站修补浏览体验的油猴脚本集
 // @icon         data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAMAAAD04JH5AAAAM1BMVEX//////////v730NDyrq7tkZHoc3PiTk7gPj7cJibQ0NCurq6Kiop0dHQuLi4CAgJSUlLIUvwUAAAAAXRSTlMAQObYZgAABNtJREFUeNrtW+uStCoMXIiA6218/6f9SsWRBKJRUU6d2vzaHZ3pJmnCLfz8/NmfXTRF7GVsHRu8w0IpmMCgMta6r1lrKpge6GdJzC2HyjpX/8ZWO1vBgxwmdKhMEjsgYSYSD3CYPA/W/QrM2WpSRF54rcGI0D0HM7mhGHxmCgo0mPoc/CwHA1kCoc63PvTCXQZK6+oi/EyhuhkHpcFeh5/M3nHCzebfdoLS2hzozNv+W+YiA6WBb75zc/ZfrTLW7bx8KQyKdb+zZhl4yGgIhsuUrjrPQOkq6dl6GXAYg8qmv3WagUqHf85v+5bOGrU5xyCNPwlaYsnYnWKQxJfCcxROMEjhOyOHnywRCDEDpavoy/Yw9pEW4hQqVGJC//XJ5jNxkPWFRP5xp5vvnZD4oWMGWtOvnXc/GwYH+rwAL7n/q8WzQowFeAs/ZnAkgyhuN/EjBgdBUNpmxo8Y2D0XRAHIgB8x2AsCkADYHPiaeNUBSHvA1f5PjTSL7wnkzToTvtZQk3bJHHBi9DuySuQCQjSTABazxLUCB+QSgA+CO3YB0JeyGmkcHDsgLz4Z4lIuUPiVjApcrMLNiwnQN7Ibad/BKJDdAcQF8YigkAQfcAB2gYu2LjDBzF1gMbMXA9wH8iXh0FCeo/0A9wGaBJvZKKum7bq+77q2ETKwKMiYAKZHJNgOn8k6/OG4fPr5fIZeRqFCTgZeAjgLN73H6cNPu09oQychgHSORYA7IYpA+21oCNJ/iIkYYBDFSiDoA82YxGjXlo9rIAZJFAwrAoUksEVgaz4msNAa2smvXSJA7TiOYxvHgM0E5BEB6kdCoEGqXJ6OkULiqIQiwJMCrEHc0qH1EQ8IIK8v8RjgmIDmVIjTkAkJDB2sktucjCHbWAQcAYtgFNMJQgJjs2k+8gAmIAgBaSdHIEhDvlXUA7BooAnQRBpAkbaIQBiceCCgBPAHiwhbCQGQEKg5AsEP+m4wpWCfKJEDeAJBb3d3CKwMhsEnirGJv/AoAd30QY5ah4JmHLx5drMF5DIS0G2QpNfRsPkkLU2ghlshGDHG0spmSOEPuTwQ9IJVAn3X+VDMKGkCnwcI+DECAmeMc34IJLCJID8BnPt8u+dEAHo6v1h7wfx3+HMiAoJEREbHMRqPJYnISVIxQyBo8vZ4FBDgUzEzGDG94DIBwxLAT2QEuvMEuOGYnZAwBEjQ5Rpgp8VYnnBEoE/MiBCeYEr2ixYGeGkaTEoX8z19+af5Qi7TznZAdHYJBCA1CKblyczWBcuCbVqO4ZhZ8c60PL0wYQnQoYDOBxjjFybM0owlEDHoJfg7S7MfSC5OeQJkcdpK8MniFBNgludNwr4Sbdqu7/s+z/Icp6K8m5TJCEQbdaW3aF7fpIp3yd7dpktslZbeqCy/VfvwZrVgv770dn35Awt6ZvX6kU35Q6vix3blDy6LH92WP7wufnxfvoAhUcPzcglH8SKW8mU85QuZMpZyRT8jLyb7pZajmE1eVlm6nK98QWP5ks7yRa3ly3rLFzYfVNa/UNq9FLfv160/W9xevry//AWH/8AVj/KXXJYrXkWv+ZS/6HSFQmZ4HwhdyTg8cdltpSC47mcfuu735cBeeKzdwxceVw7rlU+TuvIJL907VdtouP31/tXbYtd+/+z/Zf8Amu70Dr50XGEAAAAASUVORK5CYII=
 // @homepageURL  https://github.com/sherlocknieh/NSFW
@@ -1182,38 +1182,36 @@
 	var RBD_HANDLE = "[data-rbd-drag-handle-draggable-id]";
 	var RBD_EXPAND = ".expand-Wpo0";
 	var RBD_LIFTED = "[data-rbd-draggable-id][style*=\"position: fixed\"]";
+	var MENU_INSET = 8;
+	var MENU_WIDTH = 36;
 	var STYLE$1 = `
 .element-DxJD .about-X3Q4 {
-    /* 给文字块右侧的 ⋯ 按钮留位，避免压住文字 */
+    /* 给卡片右上角的 ⋯ 按钮留位，避免压住标题/文案 */
     padding-inline-end: 52px;
 }
 .element-DxJD .actions-iba3 {
-    /* 站点原本 position: absolute; top/right: var(--padding-medium)，只在悬停时 display: grid */
-    position: absolute;
-    inset: auto;
-    top: var(--nsfw-rd-top, var(--padding-medium, 16px));
-    right: var(--nsfw-rd-right, var(--padding-medium, 16px));
-    z-index: 1;
-    display: block !important;
-    width: 36px;
-    height: 28px;
-    margin: 0;
-    padding: 0;
+    /* 窄屏不再平铺操作按钮，统一走卡片右上角 ⋯ 进编辑页 */
+    display: none !important;
 }
-/* 窄屏不再平铺操作按钮，统一走右上角 ⋯ 进编辑页 */
-.element-DxJD .actions-iba3 > * { display: none !important; }
-.element-DxJD .actions-iba3::after {
+/* ⋯ 挂在卡片自身伪元素上：卡片子节点被 React 重渲染也不会丢 */
+.element-DxJD::after {
     content: '⋯';
+    position: absolute;
+    top: ${MENU_INSET}px;
+    right: ${MENU_INSET}px;
+    z-index: 1;
     display: grid;
     place-items: center;
-    width: 100%;
-    height: 100%;
-    border: 1px solid rgba(128, 128, 128, 0.35);
-    border-radius: 4px;
+    width: ${MENU_WIDTH}px;
+    height: 28px;
     color: inherit;
     font-size: 20px;
     line-height: 1;
     cursor: pointer;
+}
+/* 选择模式自动连 ⋯ 一起让位 */
+.selectModeEnabled-RiCw .element-DxJD::after {
+    display: none !important;
 }
 
 /* 标签编辑页：删除叉同样只在 :hover 下出现，触屏上换成常显 */
@@ -1254,52 +1252,6 @@ ${RBD_HANDLE} {
 		let pending = null;
 		let bridge = null;
 		let scrollFreeze = null;
-		const menuHeight = 28;
-		const placeMenu = (card, about, actions) => {
-			const cardRect = card.getBoundingClientRect();
-			const aboutRect = about.getBoundingClientRect();
-			if (!aboutRect.height) return;
-			const top = aboutRect.top - cardRect.top + (aboutRect.height - menuHeight) / 2;
-			const right = cardRect.right - aboutRect.right + 8;
-			actions.style.setProperty("--nsfw-rd-top", `${Math.max(4, top)}px`);
-			actions.style.setProperty("--nsfw-rd-right", `${Math.max(8, right)}px`);
-		};
-		const positioned = new WeakSet();
-		const resizeObserver = typeof ResizeObserver === "function" ? new ResizeObserver((entries) => {
-			for (const entry of entries) {
-				const card = entry.target.closest(".element-DxJD") || entry.target;
-				const about = card.querySelector(".about-X3Q4");
-				const actions = card.querySelector(".actions-iba3");
-				if (about && actions) placeMenu(card, about, actions);
-			}
-		}) : null;
-		const syncMenus = () => {
-			for (const card of document.querySelectorAll(".element-DxJD")) {
-				if (positioned.has(card)) continue;
-				const about = card.querySelector(".about-X3Q4");
-				const actions = card.querySelector(".actions-iba3");
-				if (!about || !actions) continue;
-				positioned.add(card);
-				placeMenu(card, about, actions);
-				resizeObserver?.observe(card);
-				resizeObserver?.observe(about);
-			}
-		};
-		let menuFrame = 0;
-		const scheduleSyncMenus = () => {
-			if (menuFrame) return;
-			menuFrame = requestAnimationFrame(() => {
-				menuFrame = 0;
-				syncMenus();
-			});
-		};
-		syncMenus();
-		const menuObserver = new MutationObserver(scheduleSyncMenus);
-		menuObserver.observe(document.body, {
-			childList: true,
-			subtree: true
-		});
-		window.addEventListener("resize", scheduleSyncMenus, { passive: true });
 		const releaseScrollFreeze = () => {
 			if (!scrollFreeze) return;
 			scrollFreeze.el.removeEventListener("scroll", scrollFreeze.onScroll);
@@ -1419,9 +1371,13 @@ ${RBD_HANDLE} {
 		const onCardMenuClick = (event) => {
 			const target = event.target;
 			if (!(target instanceof Element)) return;
-			const actions = target.closest(".element-DxJD .actions-iba3");
-			if (!actions || target !== actions) return;
-			const edit = actions.querySelector("[data-button=\"edit\"]");
+			if (!target.matches(".element-DxJD")) return;
+			if (target.closest(".selectModeEnabled-RiCw")) return;
+			const rect = target.getBoundingClientRect();
+			const x = event.clientX - rect.left;
+			const y = event.clientY - rect.top;
+			if (x < rect.width - MENU_INSET - MENU_WIDTH || x > rect.width - MENU_INSET || y < MENU_INSET || y > 36) return;
+			const edit = target.querySelector("[data-button=\"edit\"]");
 			if (!(edit instanceof HTMLElement)) return;
 			event.preventDefault();
 			event.stopPropagation();
@@ -1488,10 +1444,6 @@ ${RBD_HANDLE} {
 			document.removeEventListener("touchcancel", onTouchEnd, options);
 			clearBridge();
 			releaseScrollFreeze();
-			menuObserver.disconnect();
-			resizeObserver?.disconnect();
-			if (menuFrame) cancelAnimationFrame(menuFrame);
-			window.removeEventListener("resize", scheduleSyncMenus);
 			pending = null;
 		};
 	}

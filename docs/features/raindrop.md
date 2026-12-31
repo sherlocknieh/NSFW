@@ -27,17 +27,15 @@ audience: [developer, agent]
 
 要维持住就得给每张卡挂 `MutationObserver` + `requestAnimationFrame` 反复补插，既有闪烁也和虚拟列表回收赛跑。所以放弃插入，改成只动样式。
 
-## 做法：窄屏操作收成右上角 ⋯，点击触发原生编辑入口
+## 做法：窄屏操作收成卡片右上角 ⋯，点击触发原生编辑入口
 
-窄屏下不再平铺书签卡片操作按钮：所有 `.actions-iba3 > *` 一律隐藏，只显示 `.actions-iba3::after` 伪元素生成的 `⋯` 按钮，并把它锚定在文字块 `.about-X3Q4` 的右侧、垂直居中（圆角卡片视图里文字块在图片下方，不能固定在卡片右上角，否则会遮住图片）。点 `⋯` 触发站点原生编辑按钮，复用它的站内编辑逻辑。
+窄屏下不再平铺书签卡片操作按钮：整个 `.actions-iba3` 隐藏，`⋯` 由卡片自身 `article.element-DxJD::after` 伪元素生成，固定在卡片右上角（`top/right: 8px`，36×28），不再按文字块 `.about-X3Q4` 的几何位置计算。点 `⋯` 触发站点原生编辑按钮，复用它的站内编辑逻辑。
 
-- 站点原操作栏是 `position: absolute`，脚本保持绝对定位，但通过 CSS 变量 `--nsfw-rd-top` / `--nsfw-rd-right` 按 `.about-X3Q4` 的实际几何位置重算：`top = about.top - card.top + (about.height - 28) / 2`，`right = card.right - about.right + 8`。列表视图（文字在图片右侧）和卡片/瀑布流视图（文字在图片下方）都用同一套计算。
-- `ResizeObserver` 监听每张卡片和它的 `.about-X3Q4`，图片加载、文案换行、切换视图导致尺寸变化时重新定位；`MutationObserver` 只监听新增卡片并补定位，不用为每张卡片挂 DOM 补插。
-- `⋯` 是 `.actions-iba3::after` 伪元素，点击事件目标就是 `.actions-iba3` 本身。脚本在 `document` 捕获阶段委托：命中时阻止冒泡到卡片铺满整行的 `.permalink-Wc76`，再对容器里的原生 `[data-button="edit"]` 调用 `click()`，复用站点自己的编辑入口逻辑，避免整页跳转丢状态。
-- 不往 `.about-X3Q4` 里插节点：那样会被 React 重渲染抹掉；用现有容器的伪元素 + 事件委托，节点结构完全由 React 管理。
-- `.about-X3Q4` 右侧留出 `52px`（`padding-inline-end`），避免 `⋯` 压住标题/文案。
-- 原生操作按钮节点仍留在 DOM 里，但被 `display: none !important` 隐藏；脚本只对编辑按钮调用 `click()`，不写死按钮清单，也不改站点按钮自身的点击逻辑（桌面宽屏和标签编辑页的删除叉仍走原逻辑）。
-- `z-index: 1` 保证 `⋯` 压在铺满卡片的 `.permalink-Wc76` 之上；站点选择模式的 `.selectModeEnabled-RiCw .actions-iba3 { display: none !important }` 优先级更高，选择模式自动连 `⋯` 一起让位。
+- 伪元素挂在稳定的卡片容器上，不往 React 管理的 `.about-X3Q4` / `.actions-iba3` 里插节点，也不依赖 `ResizeObserver` / `MutationObserver`；卡片子节点重渲染不会让按钮消失或失位。
+- `⋯` 点击事件目标是卡片 `article.element-DxJD` 本身。脚本在 `document` 捕获阶段委托：先按卡片内坐标确认点击落在右上角 36×28 按钮区域，再阻止冒泡到卡片铺满整行的 `.permalink-Wc76`，并对卡片里的原生 `[data-button="edit"]` 调用 `click()`，复用站点自己的编辑入口逻辑，避免整页跳转丢状态。
+- `.about-X3Q4` 右侧留出 `52px`（`padding-inline-end`），避免列表视图里 `⋯` 压住标题/文案。
+- 原生操作按钮节点仍留在 DOM 里，但操作栏整体被 `display: none !important` 隐藏；脚本只对编辑按钮调用 `click()`，不写死按钮清单，也不改站点按钮自身的点击逻辑（桌面宽屏和标签编辑页的删除叉仍走原逻辑）。
+- `z-index: 1` 保证 `⋯` 压在铺满卡片的 `.permalink-Wc76` 之上；选择模式用 `.selectModeEnabled-RiCw .element-DxJD::after { display: none !important }` 让 `⋯` 一起让位。
 - 编辑页把 `.close-kBsL` 常显、`.icon-IS5D` 隐藏，触屏才能删标签。
 
 ## 选择器契约
@@ -46,11 +44,11 @@ audience: [developer, agent]
 
 | 契约 | 用途 |
 | --- | --- |
-| `article.element-DxJD` | 书签卡片/列表行（`grid` 或 `flex` 两种布局） |
-| `.actions-iba3` | 操作栏容器；窄屏下作为 `⋯` 伪元素的挂载点，按 about 几何位置定位 |
+| `article.element-DxJD` | 书签卡片/列表行（`grid` 或 `flex` 两种布局）；`::after` 是卡片右上角 `⋯` 的挂载点 |
+| `.actions-iba3` | 操作栏容器；窄屏下整体隐藏，里面的 `[data-button="edit"]` 仍供 `⋯` 调用 |
 | `[data-button="edit"]` | 站点编辑入口按钮，窄屏 `⋯` 触发它的原生点击 |
-| `.about-X3Q4` | 文字块，右侧垂直居中放 `⋯` 按钮，右侧留 52px |
-| `.selectModeEnabled-RiCw` | 选择模式标记 |
+| `.about-X3Q4` | 文字块，右侧留 52px 避免被 `⋯` 压住 |
+| `.selectModeEnabled-RiCw` | 选择模式标记，隐藏卡片 `::after` 的 `⋯` |
 | `.token-IUgz` / `.close-kBsL` / `.icon-IS5D` | 标签块及其删除叉 |
 | `[data-rbd-drag-handle-draggable-id]` | 侧栏收藏夹行（rbd 拖拽把手），长按拖拽只认它 |
 | `.superLink-lGgz` | 铺满整行的透明 `<a>` 点击覆盖层；真实触摸落点，不能当交互控件排除 |
@@ -112,8 +110,8 @@ rbd 在指针进入滚动容器边缘 25% 后会自动滚动，并且会随时�
 
 - 窄屏下只保留 `⋯` 进编辑页一个入口，新标签页、删除等操作不再直接显示在卡片上，需要进编辑页或切到桌面宽屏使用。
 - 依赖站点操作栏里仍渲染 `[data-button="edit"]`；站点若改按钮名或结构，`⋯` 点击会失效，需要同步选择器。
+- `⋯` 固定在卡片右上角（8px 内边距），卡片/瀑布流视图会覆盖在图片右上角；点击命中区域与按钮的 36×28 尺寸和 8px 边距绑定。
 - `.about-X3Q4` 右侧固定留 52px，极窄卡片下标题可用宽度会相应减少。
-- 定位依赖文字块与卡片同属一个 `position: relative` 容器，且卡片会被 `ResizeObserver` 观察；站点若把操作栏移到别的容器结构，需要同步定位计算。
 - 站点自己的悬停态在触屏上仍可能「粘住」一次，脚本不干预。
 - 抖动容错依赖 rbd 抬起后克隆带 `position: fixed` 这一实现；rbd 若改成纯 `transform` 克隆，会退回到 250ms 超时放行，拖拽仍能开始，只是等待窗口内的容错变短。
 
@@ -125,8 +123,8 @@ rbd 在指针进入滚动容器边缘 25% 后会自动滚动，并且会随时�
 
 400px 宽（DevTools 设备模拟或真机）打开 https://app.raindrop.io/my/-1 。注意 raindrop 的 CSP 会拦掉调试 loader 的 `eval`，看不到效果时按 `docs/known-issues.md` 的「调试版刷新后没有新改动」改用 TM 本地文件跟踪；桌面宽度下 handler 本来就不注入样式。
 
-1. 列表、卡片、瀑布流三种视图下，卡片上不再平铺 新标签页 / 编辑 / 删除；`⋯` 按钮位于文字块右侧、垂直居中，不遮住图片也不压住标题/文案。
-2. 点 `⋯` 打开该条书签的编辑入口（与点站点原生编辑按钮一致，不整页刷新）；点卡片其他区域仍走原链接跳转。
+1. 列表、卡片、瀑布流三种视图下，卡片上不再平铺 新标签页 / 编辑 / 删除；`⋯` 按钮固定在卡片右上角，卡片子节点刷新后仍在原位，不压住标题/文案。
+2. 点 `⋯` 打开该条书签的编辑入口（与点站点原生编辑按钮一致，不整页刷新）；点卡片其他区域（包括右上角按钮区域外）仍走原链接跳转。
 3. 进入选择模式，`⋯` 随操作栏一起消失。
 4. 标签编辑页的标签块带 ✕。
 5. 窗口拉宽到 768px 以上：`style[data-nsfw-rd]` 为 0，操作栏恢复站点原本的悬停显示。

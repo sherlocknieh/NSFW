@@ -1,8 +1,7 @@
 // raindrop.io 触屏增强：书签卡片的操作栏只在 `.element-DxJD:hover` 下 display: grid，
 // 触屏没有悬停态，手机上等于无法管理书签；标签编辑页的删除叉同理。
-// 窄屏下卡片操作栏收成文字块 `.about-X3Q4` 右上角的 `⋯` 按钮，点它触发站点原生编辑按钮，
-// 不再平铺三个操作按钮。用站点操作栏容器上的伪元素做按钮、事件委托处理点击，
-// 不往 React 管理的 about 里插节点（插进去会被重渲染抹掉）。
+// 窄屏下卡片操作栏收成卡片右上角的 `⋯` 按钮，点它触发站点原生编辑按钮，
+// 不再平铺三个操作按钮。用卡片自身的伪元素做按钮、事件委托处理点击，不插 DOM 节点。
 // 侧栏收藏夹的排序/嵌套由站点自带的 react-beautiful-dnd 长按驱动，这里补
 // 长按窗口内的手指抖动容错、虚拟列表抬起后的触摸事件转发，以及拖拽时的滚动冻结。
 // 只对触屏或窄屏生效，其余环境不注入样式。
@@ -16,38 +15,39 @@ const RBD_EXPAND = '.expand-Wpo0';
 // 抬起（DRAGGING）后 rbd 会在拖拽克隆上写 position: fixed，用来判断长按已生效
 const RBD_LIFTED = '[data-rbd-draggable-id][style*="position: fixed"]';
 
+// 卡片右上角的 ⋯ 按钮：CSS 与点击命中区域共用同一组尺寸
+const MENU_INSET = 8;
+const MENU_WIDTH = 36;
+const MENU_HEIGHT = 28;
+
 const STYLE = `
 .element-DxJD .about-X3Q4 {
-    /* 给文字块右侧的 ⋯ 按钮留位，避免压住文字 */
+    /* 给卡片右上角的 ⋯ 按钮留位，避免压住标题/文案 */
     padding-inline-end: 52px;
 }
 .element-DxJD .actions-iba3 {
-    /* 站点原本 position: absolute; top/right: var(--padding-medium)，只在悬停时 display: grid */
-    position: absolute;
-    inset: auto;
-    top: var(--nsfw-rd-top, var(--padding-medium, 16px));
-    right: var(--nsfw-rd-right, var(--padding-medium, 16px));
-    z-index: 1;
-    display: block !important;
-    width: 36px;
-    height: 28px;
-    margin: 0;
-    padding: 0;
+    /* 窄屏不再平铺操作按钮，统一走卡片右上角 ⋯ 进编辑页 */
+    display: none !important;
 }
-/* 窄屏不再平铺操作按钮，统一走右上角 ⋯ 进编辑页 */
-.element-DxJD .actions-iba3 > * { display: none !important; }
-.element-DxJD .actions-iba3::after {
+/* ⋯ 挂在卡片自身伪元素上：卡片子节点被 React 重渲染也不会丢 */
+.element-DxJD::after {
     content: '⋯';
+    position: absolute;
+    top: ${MENU_INSET}px;
+    right: ${MENU_INSET}px;
+    z-index: 1;
     display: grid;
     place-items: center;
-    width: 100%;
-    height: 100%;
-    border: 1px solid rgba(128, 128, 128, 0.35);
-    border-radius: 4px;
+    width: ${MENU_WIDTH}px;
+    height: ${MENU_HEIGHT}px;
     color: inherit;
     font-size: 20px;
     line-height: 1;
     cursor: pointer;
+}
+/* 选择模式自动连 ⋯ 一起让位 */
+.selectModeEnabled-RiCw .element-DxJD::after {
+    display: none !important;
 }
 
 /* 标签编辑页：删除叉同样只在 :hover 下出现，触屏上换成常显 */
@@ -97,54 +97,6 @@ ${RBD_HANDLE} {
     let pending = null;
     let bridge = null;
     let scrollFreeze = null;
-
-    // ⋯ 按钮锚定到文字块 .about-X3Q4 的右侧并垂直居中：不同视图里文字块
-    // 可能在图片下方（卡片）或图片右侧（列表），高度也随文案变化，所以按实际几何位置算。
-    const menuHeight = 28;
-    const placeMenu = (card, about, actions) => {
-        const cardRect = card.getBoundingClientRect();
-        const aboutRect = about.getBoundingClientRect();
-        if (!aboutRect.height) return;
-        const top = aboutRect.top - cardRect.top + (aboutRect.height - menuHeight) / 2;
-        const right = cardRect.right - aboutRect.right + 8;
-        actions.style.setProperty('--nsfw-rd-top', `${Math.max(4, top)}px`);
-        actions.style.setProperty('--nsfw-rd-right', `${Math.max(8, right)}px`);
-    };
-    const positioned = new WeakSet();
-    const resizeObserver = typeof ResizeObserver === 'function'
-        ? new ResizeObserver((entries) => {
-            for (const entry of entries) {
-                const card = entry.target.closest('.element-DxJD') || entry.target;
-                const about = card.querySelector('.about-X3Q4');
-                const actions = card.querySelector('.actions-iba3');
-                if (about && actions) placeMenu(card, about, actions);
-            }
-        })
-        : null;
-    const syncMenus = () => {
-        for (const card of document.querySelectorAll('.element-DxJD')) {
-            if (positioned.has(card)) continue;
-            const about = card.querySelector('.about-X3Q4');
-            const actions = card.querySelector('.actions-iba3');
-            if (!about || !actions) continue;
-            positioned.add(card);
-            placeMenu(card, about, actions);
-            resizeObserver?.observe(card);
-            resizeObserver?.observe(about);
-        }
-    };
-    let menuFrame = 0;
-    const scheduleSyncMenus = () => {
-        if (menuFrame) return;
-        menuFrame = requestAnimationFrame(() => {
-            menuFrame = 0;
-            syncMenus();
-        });
-    };
-    syncMenus();
-    const menuObserver = new MutationObserver(scheduleSyncMenus);
-    menuObserver.observe(document.body, { childList: true, subtree: true });
-    window.addEventListener('resize', scheduleSyncMenus, { passive: true });
 
     // rbd 在指针进入容器边缘 25% 后开始加速自动滚动，手机上会越滚越快，
     // 落点很难控制，虚拟列表滚动还会回收行。触摸一开始就把列表滚动位置钉住，
@@ -281,10 +233,19 @@ ${RBD_HANDLE} {
     const onCardMenuClick = (event) => {
         const target = event.target;
         if (!(target instanceof Element)) return;
-        const actions = target.closest('.element-DxJD .actions-iba3');
-        // 只有点在容器本身（即 ⋯ 伪元素）时接管；站点原生按钮保持原行为
-        if (!actions || target !== actions) return;
-        const edit = actions.querySelector('[data-button="edit"]');
+        // 伪元素点击会落到卡片本身；只有卡片右上角按钮区域内的点击才接管
+        if (!target.matches('.element-DxJD')) return;
+        if (target.closest('.selectModeEnabled-RiCw')) return;
+        const rect = target.getBoundingClientRect();
+        const x = event.clientX - rect.left;
+        const y = event.clientY - rect.top;
+        if (
+            x < rect.width - MENU_INSET - MENU_WIDTH
+            || x > rect.width - MENU_INSET
+            || y < MENU_INSET
+            || y > MENU_INSET + MENU_HEIGHT
+        ) return;
+        const edit = target.querySelector('[data-button="edit"]');
         if (!(edit instanceof HTMLElement)) return;
         event.preventDefault();
         event.stopPropagation();
@@ -361,10 +322,6 @@ ${RBD_HANDLE} {
         document.removeEventListener('touchcancel', onTouchEnd, options);
         clearBridge();
         releaseScrollFreeze();
-        menuObserver.disconnect();
-        resizeObserver?.disconnect();
-        if (menuFrame) cancelAnimationFrame(menuFrame);
-        window.removeEventListener('resize', scheduleSyncMenus);
         pending = null;
     };
 }
