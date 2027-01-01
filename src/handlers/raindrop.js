@@ -1,7 +1,9 @@
 // raindrop.io 书签管理增强：书签卡片的操作栏只在 `.element-DxJD:hover` 下 display: grid，
 // 触屏没有悬停态，手机上等于无法管理书签；标签编辑页的删除叉同理。
 // 卡片操作栏收成卡片右上角的 `⋯` 按钮，点它派发 contextmenu 打开站点的
-// `.menu-wUeI` 右键菜单，不再平铺操作按钮。用卡片自身的伪元素做按钮、事件委托处理点击，不插 DOM 节点。
+// `.menu-wUeI` 右键菜单，不再平铺操作按钮；卡片点击默认切换原生选中状态（多选），
+// 点底部来源/日期信息区打开书签链接，点标题打开编辑。
+// 用卡片自身的伪元素做按钮、事件委托处理点击，不插 DOM 节点。
 // 侧栏收藏夹的排序/嵌套由站点自带的 react-beautiful-dnd 长按驱动，这里补
 // 长按窗口内的手指抖动容错、虚拟列表抬起后的触摸事件转发，以及拖拽时的滚动冻结。
 // 样式与监听不对屏幕宽度或设备做限制，所有环境都生效。
@@ -291,6 +293,55 @@ ${RBD_HANDLE} {
         if (menuTarget instanceof HTMLElement && document.activeElement === menuTarget) menuTarget.blur();
     };
 
+    const onCardSelectClick = (event) => {
+        if (event.defaultPrevented || isCardMenuButtonClick(event)) return;
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        // 原生选择框/标签自己会切换选中，交给站点处理
+        if (target.closest('.select-BIuO')) return;
+        // 站点操作按钮自身的点击（如标题触发的编辑按钮）不当作卡片选择
+        if (target.closest('.actions-iba3')) return;
+        const card = target.closest('.element-DxJD');
+        if (!card) return;
+        const inArea = (el) => {
+            if (!(el instanceof Element)) return false;
+            const rect = el.getBoundingClientRect();
+            if (!rect.width && !rect.height) return false;
+            return (
+                event.clientX >= rect.left && event.clientX <= rect.right
+                && event.clientY >= rect.top && event.clientY <= rect.bottom
+            );
+        };
+        const info = card.querySelector('.info-drai.info-H63s');
+        if (inArea(info)) {
+            // 链接区域：覆盖链接本身就是目标时直接放行，走站点原生打开行为
+            if (target.closest('.permalink-Wc76')) return;
+            const link = card.querySelector('.permalink-Wc76');
+            if (link instanceof HTMLAnchorElement) {
+                event.preventDefault();
+                event.stopPropagation();
+                window.location.assign(link.href);
+            }
+            return;
+        }
+        const title = card.querySelector('.title-yyxF');
+        if (inArea(title)) {
+            const edit = card.querySelector('[data-button="edit"]');
+            if (!(edit instanceof HTMLElement)) return;
+            event.preventDefault();
+            event.stopPropagation();
+            // 触发站点原生编辑入口，走站内编辑逻辑而不是卡片链接跳转
+            edit.click();
+            return;
+        }
+        const checkbox = card.querySelector('.select-BIuO input[type="checkbox"]');
+        if (!(checkbox instanceof HTMLInputElement)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        // 触发站点原生复选框，复用多选状态与选择模式样式，不再走卡片链接跳转
+        checkbox.click();
+    };
+
     const onRowClick = (event) => {
         if (event.defaultPrevented) return;
         const target = event.target;
@@ -346,6 +397,7 @@ ${RBD_HANDLE} {
     const pressEvent = 'PointerEvent' in window ? 'pointerdown' : 'mousedown';
     document.addEventListener(pressEvent, onMenuPress, true);
     document.addEventListener('click', onCardMenuClick, true);
+    document.addEventListener('click', onCardSelectClick, true);
     document.addEventListener('click', onRowClick, true);
     document.addEventListener('touchstart', onTouchStart, options);
     document.addEventListener('touchmove', onTouchMove, options);
@@ -356,6 +408,7 @@ ${RBD_HANDLE} {
         style.remove();
         document.removeEventListener(pressEvent, onMenuPress, true);
         document.removeEventListener('click', onCardMenuClick, true);
+        document.removeEventListener('click', onCardSelectClick, true);
         document.removeEventListener('click', onRowClick, true);
         document.removeEventListener('touchstart', onTouchStart, options);
         document.removeEventListener('touchmove', onTouchMove, options);

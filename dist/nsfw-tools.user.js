@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NSFW Tools
 // @namespace    https://github.com/sherlocknieh/
-// @version      2027.01.01.2056
+// @version      2027.01.01.2140
 // @description  为各类网站修补浏览体验的油猴脚本集
 // @icon         data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAMAAAD04JH5AAAAM1BMVEX//////////v730NDyrq7tkZHoc3PiTk7gPj7cJibQ0NCurq6Kiop0dHQuLi4CAgJSUlLIUvwUAAAAAXRSTlMAQObYZgAABNtJREFUeNrtW+uStCoMXIiA6218/6f9SsWRBKJRUU6d2vzaHZ3pJmnCLfz8/NmfXTRF7GVsHRu8w0IpmMCgMta6r1lrKpge6GdJzC2HyjpX/8ZWO1vBgxwmdKhMEjsgYSYSD3CYPA/W/QrM2WpSRF54rcGI0D0HM7mhGHxmCgo0mPoc/CwHA1kCoc63PvTCXQZK6+oi/EyhuhkHpcFeh5/M3nHCzebfdoLS2hzozNv+W+YiA6WBb75zc/ZfrTLW7bx8KQyKdb+zZhl4yGgIhsuUrjrPQOkq6dl6GXAYg8qmv3WagUqHf85v+5bOGrU5xyCNPwlaYsnYnWKQxJfCcxROMEjhOyOHnywRCDEDpavoy/Yw9pEW4hQqVGJC//XJ5jNxkPWFRP5xp5vvnZD4oWMGWtOvnXc/GwYH+rwAL7n/q8WzQowFeAs/ZnAkgyhuN/EjBgdBUNpmxo8Y2D0XRAHIgB8x2AsCkADYHPiaeNUBSHvA1f5PjTSL7wnkzToTvtZQk3bJHHBi9DuySuQCQjSTABazxLUCB+QSgA+CO3YB0JeyGmkcHDsgLz4Z4lIuUPiVjApcrMLNiwnQN7Ibad/BKJDdAcQF8YigkAQfcAB2gYu2LjDBzF1gMbMXA9wH8iXh0FCeo/0A9wGaBJvZKKum7bq+77q2ETKwKMiYAKZHJNgOn8k6/OG4fPr5fIZeRqFCTgZeAjgLN73H6cNPu09oQychgHSORYA7IYpA+21oCNJ/iIkYYBDFSiDoA82YxGjXlo9rIAZJFAwrAoUksEVgaz4msNAa2smvXSJA7TiOYxvHgM0E5BEB6kdCoEGqXJ6OkULiqIQiwJMCrEHc0qH1EQ8IIK8v8RjgmIDmVIjTkAkJDB2sktucjCHbWAQcAYtgFNMJQgJjs2k+8gAmIAgBaSdHIEhDvlXUA7BooAnQRBpAkbaIQBiceCCgBPAHiwhbCQGQEKg5AsEP+m4wpWCfKJEDeAJBb3d3CKwMhsEnirGJv/AoAd30QY5ah4JmHLx5drMF5DIS0G2QpNfRsPkkLU2ghlshGDHG0spmSOEPuTwQ9IJVAn3X+VDMKGkCnwcI+DECAmeMc34IJLCJID8BnPt8u+dEAHo6v1h7wfx3+HMiAoJEREbHMRqPJYnISVIxQyBo8vZ4FBDgUzEzGDG94DIBwxLAT2QEuvMEuOGYnZAwBEjQ5Rpgp8VYnnBEoE/MiBCeYEr2ixYGeGkaTEoX8z19+af5Qi7TznZAdHYJBCA1CKblyczWBcuCbVqO4ZhZ8c60PL0wYQnQoYDOBxjjFybM0owlEDHoJfg7S7MfSC5OeQJkcdpK8MniFBNgludNwr4Sbdqu7/s+z/Icp6K8m5TJCEQbdaW3aF7fpIp3yd7dpktslZbeqCy/VfvwZrVgv770dn35Awt6ZvX6kU35Q6vix3blDy6LH92WP7wufnxfvoAhUcPzcglH8SKW8mU85QuZMpZyRT8jLyb7pZajmE1eVlm6nK98QWP5ks7yRa3ly3rLFzYfVNa/UNq9FLfv160/W9xevry//AWH/8AVj/KXXJYrXkWv+ZS/6HSFQmZ4HwhdyTg8cdltpSC47mcfuu735cBeeKzdwxceVw7rlU+TuvIJL907VdtouP31/tXbYtd+/+z/Zf8Amu70Dr50XGEAAAAASUVORK5CYII=
 // @homepageURL  https://github.com/sherlocknieh/NSFW
@@ -1709,6 +1709,44 @@ ${RBD_HANDLE} {
 			}));
 			if (menuTarget instanceof HTMLElement && document.activeElement === menuTarget) menuTarget.blur();
 		};
+		const onCardSelectClick = (event) => {
+			if (event.defaultPrevented || isCardMenuButtonClick(event)) return;
+			const target = event.target;
+			if (!(target instanceof Element)) return;
+			if (target.closest(".select-BIuO")) return;
+			if (target.closest(".actions-iba3")) return;
+			const card = target.closest(".element-DxJD");
+			if (!card) return;
+			const inArea = (el) => {
+				if (!(el instanceof Element)) return false;
+				const rect = el.getBoundingClientRect();
+				if (!rect.width && !rect.height) return false;
+				return event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom;
+			};
+			if (inArea(card.querySelector(".info-drai.info-H63s"))) {
+				if (target.closest(".permalink-Wc76")) return;
+				const link = card.querySelector(".permalink-Wc76");
+				if (link instanceof HTMLAnchorElement) {
+					event.preventDefault();
+					event.stopPropagation();
+					window.location.assign(link.href);
+				}
+				return;
+			}
+			if (inArea(card.querySelector(".title-yyxF"))) {
+				const edit = card.querySelector("[data-button=\"edit\"]");
+				if (!(edit instanceof HTMLElement)) return;
+				event.preventDefault();
+				event.stopPropagation();
+				edit.click();
+				return;
+			}
+			const checkbox = card.querySelector(".select-BIuO input[type=\"checkbox\"]");
+			if (!(checkbox instanceof HTMLInputElement)) return;
+			event.preventDefault();
+			event.stopPropagation();
+			checkbox.click();
+		};
 		const onRowClick = (event) => {
 			if (event.defaultPrevented) return;
 			const target = event.target;
@@ -1757,6 +1795,7 @@ ${RBD_HANDLE} {
 		const pressEvent = "PointerEvent" in window ? "pointerdown" : "mousedown";
 		document.addEventListener(pressEvent, onMenuPress, true);
 		document.addEventListener("click", onCardMenuClick, true);
+		document.addEventListener("click", onCardSelectClick, true);
 		document.addEventListener("click", onRowClick, true);
 		document.addEventListener("touchstart", onTouchStart, options);
 		document.addEventListener("touchmove", onTouchMove, options);
@@ -1766,6 +1805,7 @@ ${RBD_HANDLE} {
 			style.remove();
 			document.removeEventListener(pressEvent, onMenuPress, true);
 			document.removeEventListener("click", onCardMenuClick, true);
+			document.removeEventListener("click", onCardSelectClick, true);
 			document.removeEventListener("click", onRowClick, true);
 			document.removeEventListener("touchstart", onTouchStart, options);
 			document.removeEventListener("touchmove", onTouchMove, options);
