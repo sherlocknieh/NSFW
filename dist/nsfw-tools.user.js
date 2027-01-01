@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NSFW Tools
 // @namespace    https://github.com/sherlocknieh/
-// @version      2027.01.01.2140
+// @version      2027.01.02.0023
 // @description  为各类网站修补浏览体验的油猴脚本集
 // @icon         data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAMAAAD04JH5AAAAM1BMVEX//////////v730NDyrq7tkZHoc3PiTk7gPj7cJibQ0NCurq6Kiop0dHQuLi4CAgJSUlLIUvwUAAAAAXRSTlMAQObYZgAABNtJREFUeNrtW+uStCoMXIiA6218/6f9SsWRBKJRUU6d2vzaHZ3pJmnCLfz8/NmfXTRF7GVsHRu8w0IpmMCgMta6r1lrKpge6GdJzC2HyjpX/8ZWO1vBgxwmdKhMEjsgYSYSD3CYPA/W/QrM2WpSRF54rcGI0D0HM7mhGHxmCgo0mPoc/CwHA1kCoc63PvTCXQZK6+oi/EyhuhkHpcFeh5/M3nHCzebfdoLS2hzozNv+W+YiA6WBb75zc/ZfrTLW7bx8KQyKdb+zZhl4yGgIhsuUrjrPQOkq6dl6GXAYg8qmv3WagUqHf85v+5bOGrU5xyCNPwlaYsnYnWKQxJfCcxROMEjhOyOHnywRCDEDpavoy/Yw9pEW4hQqVGJC//XJ5jNxkPWFRP5xp5vvnZD4oWMGWtOvnXc/GwYH+rwAL7n/q8WzQowFeAs/ZnAkgyhuN/EjBgdBUNpmxo8Y2D0XRAHIgB8x2AsCkADYHPiaeNUBSHvA1f5PjTSL7wnkzToTvtZQk3bJHHBi9DuySuQCQjSTABazxLUCB+QSgA+CO3YB0JeyGmkcHDsgLz4Z4lIuUPiVjApcrMLNiwnQN7Ibad/BKJDdAcQF8YigkAQfcAB2gYu2LjDBzF1gMbMXA9wH8iXh0FCeo/0A9wGaBJvZKKum7bq+77q2ETKwKMiYAKZHJNgOn8k6/OG4fPr5fIZeRqFCTgZeAjgLN73H6cNPu09oQychgHSORYA7IYpA+21oCNJ/iIkYYBDFSiDoA82YxGjXlo9rIAZJFAwrAoUksEVgaz4msNAa2smvXSJA7TiOYxvHgM0E5BEB6kdCoEGqXJ6OkULiqIQiwJMCrEHc0qH1EQ8IIK8v8RjgmIDmVIjTkAkJDB2sktucjCHbWAQcAYtgFNMJQgJjs2k+8gAmIAgBaSdHIEhDvlXUA7BooAnQRBpAkbaIQBiceCCgBPAHiwhbCQGQEKg5AsEP+m4wpWCfKJEDeAJBb3d3CKwMhsEnirGJv/AoAd30QY5ah4JmHLx5drMF5DIS0G2QpNfRsPkkLU2ghlshGDHG0spmSOEPuTwQ9IJVAn3X+VDMKGkCnwcI+DECAmeMc34IJLCJID8BnPt8u+dEAHo6v1h7wfx3+HMiAoJEREbHMRqPJYnISVIxQyBo8vZ4FBDgUzEzGDG94DIBwxLAT2QEuvMEuOGYnZAwBEjQ5Rpgp8VYnnBEoE/MiBCeYEr2ixYGeGkaTEoX8z19+af5Qi7TznZAdHYJBCA1CKblyczWBcuCbVqO4ZhZ8c60PL0wYQnQoYDOBxjjFybM0owlEDHoJfg7S7MfSC5OeQJkcdpK8MniFBNgludNwr4Sbdqu7/s+z/Icp6K8m5TJCEQbdaW3aF7fpIp3yd7dpktslZbeqCy/VfvwZrVgv770dn35Awt6ZvX6kU35Q6vix3blDy6LH92WP7wufnxfvoAhUcPzcglH8SKW8mU85QuZMpZyRT8jLyb7pZajmE1eVlm6nK98QWP5ks7yRa3ly3rLFzYfVNa/UNq9FLfv160/W9xevry//AWH/8AVj/KXXJYrXkWv+ZS/6HSFQmZ4HwhdyTg8cdltpSC47mcfuu735cBeeKzdwxceVw7rlU+TuvIJL907VdtouP31/tXbYtd+/+z/Zf8Amu70Dr50XGEAAAAASUVORK5CYII=
 // @homepageURL  https://github.com/sherlocknieh/NSFW
@@ -4633,8 +4633,8 @@ button[data-sichang-go]:disabled { opacity: .4 !important; cursor: default !impo
 		};
 	}
 	var BUSY_ATTR = "data-sichang-busy";
-	var STYLE_ID$4 = "sichang-busy-icon-style";
-	var CSS$4 = `
+	var STYLE_ID$5 = "sichang-busy-icon-style";
+	var CSS$5 = `
 @keyframes sichang-busy-spin { to { transform: rotate(360deg); } }
 button[${BUSY_ATTR}] {
     --sichang-busy-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8'/%3E%3Cpath d='M21 3v5h-5'/%3E%3C/svg%3E");
@@ -4657,10 +4657,10 @@ button[${BUSY_ATTR}]::before {
 }
 `;
 	function ensureBusyIconStyle() {
-		if (document.getElementById(STYLE_ID$4)) return;
+		if (document.getElementById(STYLE_ID$5)) return;
 		const style = document.createElement("style");
-		style.id = STYLE_ID$4;
-		style.textContent = CSS$4;
+		style.id = STYLE_ID$5;
+		style.textContent = CSS$5;
 		document.head.appendChild(style);
 	}
 	function setBusyIcon(button, busy) {
@@ -5424,8 +5424,8 @@ button[${BUSY_ATTR}]::before {
     </svg>
 `;
 	var ITEM_SELECTOR = "[data-sichang-merge-id]";
-	var STYLE_ID$3 = "sichang-merge-dialog-style";
-	var CSS$3 = `
+	var STYLE_ID$4 = "sichang-merge-dialog-style";
+	var CSS$4 = `
 .sichang-merge-dialog {
     position: fixed;
     inset: 0;
@@ -5719,10 +5719,10 @@ button[${BUSY_ATTR}]::before {
 			}, 120);
 		}
 		function ensureDialogStyle() {
-			if (document.getElementById(STYLE_ID$3)) return;
+			if (document.getElementById(STYLE_ID$4)) return;
 			const style = document.createElement("style");
-			style.id = STYLE_ID$3;
-			style.textContent = CSS$3;
+			style.id = STYLE_ID$4;
+			style.textContent = CSS$4;
 			document.head.appendChild(style);
 		}
 		function closeDialog() {
@@ -5927,15 +5927,15 @@ button[${BUSY_ATTR}]::before {
 				closeDialog();
 				button?.remove();
 				button = null;
-				document.getElementById(STYLE_ID$3)?.remove();
+				document.getElementById(STYLE_ID$4)?.remove();
 				clearBusyIcons();
 			}
 		};
 	}
-	var STYLE_ID$2 = "sichang-message-picker-style";
+	var STYLE_ID$3 = "sichang-message-picker-style";
 	var CONVERSATION_SELECTOR = "[data-sichang-picker-cid]";
 	var MESSAGE_SELECTOR = "[data-sichang-picker-message]";
-	var CSS$2 = `
+	var CSS$3 = `
 .sichang-picker-dialog {
     position: fixed;
     inset: 0;
@@ -6126,10 +6126,10 @@ button[${BUSY_ATTR}]::before {
 		return text.length > 80 ? `${text.slice(0, 80)}…` : text;
 	}
 	function ensureStyle$2() {
-		if (document.getElementById(STYLE_ID$2)) return false;
+		if (document.getElementById(STYLE_ID$3)) return false;
 		const style = document.createElement("style");
-		style.id = STYLE_ID$2;
-		style.textContent = CSS$2;
+		style.id = STYLE_ID$3;
+		style.textContent = CSS$3;
 		document.head.appendChild(style);
 		return true;
 	}
@@ -6156,7 +6156,7 @@ button[${BUSY_ATTR}]::before {
 				requestToken += 1;
 				window.removeEventListener("keydown", onKeyDown, true);
 				dialog.remove();
-				if (createdStyle) document.getElementById(STYLE_ID$2)?.remove();
+				if (createdStyle) document.getElementById(STYLE_ID$3)?.remove();
 				resolve(value);
 			}
 			function buildHead(title, back) {
@@ -7169,10 +7169,10 @@ button[${BUSY_ATTR}]::before {
 			button.textContent = "复制";
 		}, RESET_MS);
 	}
-	var STYLE_ID$1 = "sichang-image-prompt-style";
+	var STYLE_ID$2 = "sichang-image-prompt-style";
 	var CAPTION_ATTR = IMAGE_PROMPT_ATTR;
 	var ENSURE_MS$1 = 120;
-	var CSS$1 = `
+	var CSS$2 = `
 .sichang-image-prompt {
     box-sizing: border-box;
     font-size: 12px;
@@ -7242,10 +7242,10 @@ button[${BUSY_ATTR}]::before {
 }
 `;
 	function ensureStyle$1() {
-		if (document.getElementById(STYLE_ID$1)) return;
+		if (document.getElementById(STYLE_ID$2)) return;
 		const style = document.createElement("style");
-		style.id = STYLE_ID$1;
-		style.textContent = CSS$1;
+		style.id = STYLE_ID$2;
+		style.textContent = CSS$2;
 		document.head.appendChild(style);
 	}
 	function logIdOf(image) {
@@ -7440,12 +7440,12 @@ button[${BUSY_ATTR}]::before {
 				unsubscribeSettled();
 				if (state.timer) window.clearTimeout(state.timer);
 				state.timer = 0;
-				document.getElementById(STYLE_ID$1)?.remove();
+				document.getElementById(STYLE_ID$2)?.remove();
 				for (const caption of document.querySelectorAll(`[${CAPTION_ATTR}]`)) caption.remove();
 			}
 		};
 	}
-	var STYLE_ID = "sichang-message-insights-style";
+	var STYLE_ID$1 = "sichang-message-insights-style";
 	var BLOCK_ATTR = "data-sichang-image-suggestions";
 	var CHIP_ATTR = "data-sichang-variant-model";
 	var ENSURE_MS = 150;
@@ -7454,7 +7454,7 @@ button[${BUSY_ATTR}]::before {
 		selfie: "自拍",
 		edit: "改图"
 	};
-	var CSS = `
+	var CSS$1 = `
 .sichang-image-suggestions {
     margin-top: 6px;
     border: 1px solid var(--border, rgba(127, 127, 127, .28));
@@ -7559,10 +7559,10 @@ button[${BUSY_ATTR}]::before {
 }
 `;
 	function ensureStyle() {
-		if (document.getElementById(STYLE_ID)) return;
+		if (document.getElementById(STYLE_ID$1)) return;
 		const style = document.createElement("style");
-		style.id = STYLE_ID;
-		style.textContent = CSS;
+		style.id = STYLE_ID$1;
+		style.textContent = CSS$1;
 		document.head.appendChild(style);
 	}
 	function fullMessageOf(group) {
@@ -7796,7 +7796,7 @@ button[${BUSY_ATTR}]::before {
 				unsubscribeSettled();
 				if (timer) window.clearTimeout(timer);
 				timer = 0;
-				document.getElementById(STYLE_ID)?.remove();
+				document.getElementById(STYLE_ID$1)?.remove();
 				for (const node of document.querySelectorAll(`[${BLOCK_ATTR}], [${CHIP_ATTR}]`)) node.remove();
 			}
 		};
@@ -7886,6 +7886,151 @@ button[${BUSY_ATTR}]::before {
 				if (state.timer) window.clearTimeout(state.timer);
 				state.timer = 0;
 				for (const button of document.querySelectorAll(IMAGEFREE_BUTTON_SELECTOR)) button.parentElement?.remove();
+			}
+		};
+	}
+	var STYLE_ID = "sichang-image-viewer-style";
+	var VIEWER_ATTR = "data-sichang-image-viewer";
+	var CLOSE_ICON = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round" aria-hidden="true">
+        <path d="M18 6 6 18"></path>
+        <path d="m6 6 12 12"></path>
+    </svg>
+`;
+	var CSS = `
+${OFFICIAL_MESSAGE_GROUP_SELECTOR} img {
+    cursor: zoom-in;
+}
+.sichang-image-viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    box-sizing: border-box;
+    background: rgba(0, 0, 0, .82);
+    cursor: zoom-out;
+}
+.sichang-image-viewer[hidden] {
+    display: none;
+}
+.sichang-image-viewer-image {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: calc(100vw - 32px);
+    max-height: calc(100vh - 32px);
+    object-fit: contain;
+    border-radius: 8px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .45);
+    cursor: zoom-out;
+    user-select: none;
+}
+.sichang-image-viewer-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, .45);
+    color: #fff;
+    cursor: pointer;
+}
+.sichang-image-viewer-close:hover {
+    background: rgba(0, 0, 0, .68);
+}
+.sichang-image-viewer-close:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+.sichang-image-viewer-close svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+}
+`;
+	function createImageViewer() {
+		let viewer = null;
+		let imageEl = null;
+		function ensureStyle() {
+			if (document.getElementById(STYLE_ID)) return;
+			const style = document.createElement("style");
+			style.id = STYLE_ID;
+			style.textContent = CSS;
+			document.head.appendChild(style);
+		}
+		function buildViewer() {
+			viewer = document.createElement("div");
+			viewer.className = "sichang-image-viewer";
+			viewer.setAttribute(VIEWER_ATTR, "");
+			viewer.setAttribute("role", "dialog");
+			viewer.setAttribute("aria-modal", "true");
+			viewer.setAttribute("aria-label", "查看大图");
+			viewer.hidden = true;
+			viewer.innerHTML = `
+            <button type="button" class="sichang-image-viewer-close" aria-label="关闭大图" title="关闭">${CLOSE_ICON}</button>
+            <img class="sichang-image-viewer-image" alt="">
+        `;
+			viewer.addEventListener("click", close);
+			document.body.appendChild(viewer);
+			imageEl = viewer.querySelector(".sichang-image-viewer-image");
+		}
+		function close() {
+			if (!viewer) return;
+			viewer.hidden = true;
+			imageEl.removeAttribute("src");
+			imageEl.alt = "";
+		}
+		function open(img) {
+			ensureStyle();
+			if (!viewer) buildViewer();
+			const src = img.currentSrc || img.src;
+			if (!src) return;
+			imageEl.src = src;
+			imageEl.alt = img.alt || "";
+			viewer.hidden = false;
+		}
+		function chatImageOf(target) {
+			if (!(target instanceof Element)) return null;
+			const img = target.closest("img");
+			if (!img || img === imageEl || !img.closest("div.group.flex.gap-3\\.5")) return null;
+			return img;
+		}
+		function onDocumentClick(event) {
+			if (viewer && !viewer.hidden) return;
+			const img = chatImageOf(event.target);
+			if (!img) return;
+			event.preventDefault();
+			event.stopPropagation();
+			open(img);
+		}
+		function onKeyDown(event) {
+			if (event.key !== "Escape" || !viewer || viewer.hidden) return;
+			event.preventDefault();
+			event.stopPropagation();
+			close();
+		}
+		document.addEventListener("click", onDocumentClick, { capture: true });
+		window.addEventListener("keydown", onKeyDown, true);
+		return {
+			api: {},
+			dispose: () => {
+				document.removeEventListener("click", onDocumentClick, { capture: true });
+				window.removeEventListener("keydown", onKeyDown, true);
+				viewer?.remove();
+				viewer = null;
+				imageEl = null;
+				document.getElementById(STYLE_ID)?.remove();
 			}
 		};
 	}
@@ -8309,6 +8454,7 @@ button[${BUSY_ATTR}]::before {
 		adopt(createImagePrompt());
 		adopt(createMessageInsights());
 		adopt(createImagefree());
+		adopt(createImageViewer());
 		adopt(createAccountStatus(host));
 		adopt(createOfficialPrefs(host));
 		adopt(createCodeFold());

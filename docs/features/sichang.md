@@ -7,6 +7,7 @@
 | 朗读接管与音频保存：合成入口、分段规则、播放与重生成、`/api/tts` 契约、官方 TTS 偏好 | [sichang-tts.md](./sichang-tts.md) |
 | 回答操作栏打开 Imagefree | [sichang-imagefree.md](./sichang-imagefree.md) |
 | 生成图片提示词 | [sichang-image-prompt.md](./sichang-image-prompt.md) |
+| 聊天图片点击查看大图 | [sichang-image-viewer.md](./sichang-image-viewer.md) |
 | 回答中多张 Markdown 图片并排、按宽度缩小 | [sichang-media-layout.md](./sichang-media-layout.md) |
 | 消息隐藏信息：图片建议与分支模型 | [sichang-message-insights.md](./sichang-message-insights.md) |
 | 对话代码块折叠与复制：默认一行、展开/收起、复制 | [sichang-code-fold.md](./sichang-code-fold.md) |

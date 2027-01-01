@@ -21,6 +21,7 @@ import { createForkMessage } from './fork-message.js';
 import { createImagePrompt } from './image-prompt.js';
 import { createMessageInsights } from './message-insights.js';
 import { createImagefree } from './imagefree.js';
+import { createImageViewer } from './image-viewer.js';
 import { createAccountStatus } from './account-status.js';
 import { createOfficialPrefs } from './official-prefs.js';
 import { createCodeFold } from './code-fold.js';
@@ -147,6 +148,8 @@ export default function initSichangHandler() {
     adopt(createMessageInsights());
     // 每条回答操作行的 imagefree 入口：代码块逐个打开，没有代码时用回答正文
     adopt(createImagefree());
+    // 聊天图片点击放大：全屏灯箱查看原图，不修改官方图片节点
+    adopt(createImageViewer());
     // 积分余额与当前模型消耗：旁听 chat/image 完成，不改请求
     adopt(createAccountStatus(host));
     // 官方账号里的 TTS 默认音色/语速

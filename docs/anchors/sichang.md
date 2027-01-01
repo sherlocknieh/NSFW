@@ -88,6 +88,7 @@
 | 生成图片提示词 / 转写提示词 / 图片模型 | `CHAT_IMAGE_PATH`（`/api/chat/image`）、`GENERATED_IMAGE_SELECTOR`、`IMAGE_MODEL_STORE_KEY`、`createImagePrompt`、`data-sichang-image-prompt` | `image-prompt.js`、`constants.js` |
 | 图片建议 / 自动建议 / 自拍 / 改图 | `createMessageInsights`、`collectSuggestions`、`data-sichang-image-suggestions`、`sis-head` | `message-insights.js` |
 | 多图排列 / 图片并排 / 回答里图片挤一起 | `markMediaRows`、`data-sichang-media-row`、`data-sichang-media-cell`、`MEDIA_CSS` | `add-bubble.js` |
+| 点击查看大图 / 放大图片 / 灯箱 | `createImageViewer`、`data-sichang-image-viewer`、`.sichang-image-viewer`、`.sichang-image-viewer-image` | `image-viewer.js` |
 | 分支模型 / 1/2 变体模型 | `variantInfo`、`data-sichang-variant-model`、`fiberMessage` | `message-insights.js`、`official-page.js` |
 | 积分 / 余额 / 模型消耗 | `.credits`、`createAccountStatus`、`BILLING_PATH`、`MODELS_PATH`、`creditCost` | `account-status.js`、`panel.js`、`constants.js` |
 | 对话代码块折叠、复制 / 展开代码 / 默认一行 | `CHAT_CODE_BLOCK_SELECTOR`（`pre` + `.chat-status-panel`）、`CODE_ACTIONS_SELECTOR`、`CODE_COPY_SELECTOR`、`CODE_FOLD_TOGGLE_SELECTOR`、`data-sichang-code-fold`、`sichang-code-collapsed`、`peekHeight`、`syncBlock` | `code-fold.js`、`constants.js` |
@@ -189,6 +190,9 @@
 | `.sichang-picker-dialog` / `.sichang-picker-panel` | 「在下方插入其它消息」的会话/消息选择弹窗 | `message-picker.js` |
 | `.sichang-image-prompt` | 生成图**上方**的「图片提示词」说明（`.collapsed` 折叠两行） | `image-prompt.js` |
 | `.sichang-image-prompt-model` | 说明行标题旁的图片模型标签 | `image-prompt.js` |
+| `.sichang-image-viewer` | 全屏大图灯箱遮罩 | `image-viewer.js` |
+| `.sichang-image-viewer-image` | 灯箱内按原图比例显示的大图 | `image-viewer.js` |
+| `.sichang-image-viewer-close` | 灯箱右上角关闭按钮 | `image-viewer.js` |
 | `.sichang-image-suggestions` | 助手消息末尾的「图片建议 N」块（`[data-open]` 控制展开） | `message-insights.js` |
 | `.sichang-variant-model` | `1/2` 翻页组后的当前分支模型标签 | `message-insights.js` |
 | `.credits` | 面板标题栏的积分位（`.low` 表示不足） | `panel.js`、`account-status.js` |
@@ -232,6 +236,7 @@
 | `data-sichang-image-suggestions` | 图片建议块，值为消息 ID |
 | `data-sichang-media-row` | 两张以上正文图所在的块（`display: flex` 并排） |
 | `data-sichang-media-cell` | 正文图所在的 `<p>`（等分当前行，随宽度缩小） |
+| `data-sichang-image-viewer` | 全屏大图灯箱遮罩 |
 | `data-sichang-variant-model` | 分支模型标签 |
 | `data-sichang-code-fold` | 代码块折叠状态：`collapsed` / `expanded` |
 | `data-sichang-code-id` | 代码块编号，操作行靠它反查 `pre` |
