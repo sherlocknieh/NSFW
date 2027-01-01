@@ -128,6 +128,7 @@ ${RBD_HANDLE} {
     let bridge = null;
     let scrollFreeze = null;
     let menuOpenAtPress = false;
+    let suppressLinkFocus = false;
 
     // rbd 在指针进入容器边缘 25% 后开始加速自动滚动，手机上会越滚越快，
     // 落点很难控制，虚拟列表滚动还会回收行。触摸一开始就把列表滚动位置钉住，
@@ -303,7 +304,8 @@ ${RBD_HANDLE} {
         if (menuTarget instanceof HTMLElement && document.activeElement === menuTarget) menuTarget.blur();
     };
 
-    const onCardPress = (event) => {
+    const onCardMouseDown = (event) => {
+        suppressLinkFocus = false;
         if (event.defaultPrevented || isCardMenuButtonClick(event)) return;
         const target = event.target;
         if (!(target instanceof Element)) return;
@@ -313,8 +315,21 @@ ${RBD_HANDLE} {
         if (!card) return;
         // 底部信息区是链接入口，保留原生按下/聚焦行为
         if (isPointInElement(event, card.querySelector('.info-drai.info-H63s'))) return;
-        // 选中与标题区域阻止覆盖链接获得焦点，否则会触发卡片 :focus-within 强调色闪烁
-        event.preventDefault();
+        // 不能用 preventDefault 阻止聚焦，否则原生拖拽也会失效；只在随后 focusin 时立即失焦
+        suppressLinkFocus = true;
+    };
+
+    const onCardLinkFocus = (event) => {
+        if (!suppressLinkFocus) return;
+        const target = event.target;
+        if (!(target instanceof HTMLElement) || !target.matches('.permalink-Wc76')) return;
+        // 覆盖链接聚焦会触发卡片 :focus-within 强调色闪烁，同步失焦不产生绘制且不拦原生拖拽
+        target.blur();
+        suppressLinkFocus = false;
+    };
+
+    const onCardMouseUp = () => {
+        suppressLinkFocus = false;
     };
 
     const onCardSelectClick = (event) => {
@@ -411,7 +426,9 @@ ${RBD_HANDLE} {
     const options = { capture: true, passive: true };
     const pressEvent = 'PointerEvent' in window ? 'pointerdown' : 'mousedown';
     document.addEventListener(pressEvent, onMenuPress, true);
-    document.addEventListener('mousedown', onCardPress, true);
+    document.addEventListener('mousedown', onCardMouseDown, true);
+    document.addEventListener('focusin', onCardLinkFocus, true);
+    document.addEventListener('mouseup', onCardMouseUp, true);
     document.addEventListener('click', onCardMenuClick, true);
     document.addEventListener('click', onCardSelectClick, true);
     document.addEventListener('click', onRowClick, true);
@@ -423,7 +440,9 @@ ${RBD_HANDLE} {
     return () => {
         style.remove();
         document.removeEventListener(pressEvent, onMenuPress, true);
-        document.removeEventListener('mousedown', onCardPress, true);
+        document.removeEventListener('mousedown', onCardMouseDown, true);
+        document.removeEventListener('focusin', onCardLinkFocus, true);
+        document.removeEventListener('mouseup', onCardMouseUp, true);
         document.removeEventListener('click', onCardMenuClick, true);
         document.removeEventListener('click', onCardSelectClick, true);
         document.removeEventListener('click', onRowClick, true);
