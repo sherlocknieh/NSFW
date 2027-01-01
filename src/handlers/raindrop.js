@@ -67,6 +67,29 @@ function isDragLifted() {
     return Boolean(document.querySelector(RBD_LIFTED));
 }
 
+function isContextMenuOpen() {
+    return Array.from(document.querySelectorAll('.menu-wUeI')).some(
+        (menu) => getComputedStyle(menu).visibility === 'visible'
+    );
+}
+
+function isCardMenuButtonClick(event) {
+    const target = event.target;
+    if (!(target instanceof Element)) return false;
+    // 伪元素点击会落到卡片本身；只有卡片右上角按钮区域内的点击才算
+    if (!target.matches('.element-DxJD')) return false;
+    if (target.closest('.selectModeEnabled-RiCw')) return false;
+    const rect = target.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    return !(
+        x < rect.width - MENU_INSET - MENU_WIDTH
+        || x > rect.width - MENU_INSET
+        || y < MENU_INSET
+        || y > MENU_INSET + MENU_HEIGHT
+    );
+}
+
 function findScrollParent(el) {
     let node = el?.parentElement;
     while (node && node !== document.body) {
@@ -92,6 +115,7 @@ ${RBD_HANDLE} {
     let pending = null;
     let bridge = null;
     let scrollFreeze = null;
+    let menuOpenAtPress = false;
 
     // rbd 在指针进入容器边缘 25% 后开始加速自动滚动，手机上会越滚越快，
     // 落点很难控制，虚拟列表滚动还会回收行。触摸一开始就把列表滚动位置钉住，
@@ -225,23 +249,32 @@ ${RBD_HANDLE} {
         releaseScrollFreeze();
     };
 
+    const onMenuPress = (event) => {
+        // 站点会在按下阶段先关闭已打开的右键菜单，必须在捕获阶段记下按下瞬间的状态
+        menuOpenAtPress = isContextMenuOpen() && isCardMenuButtonClick(event);
+    };
+
     const onCardMenuClick = (event) => {
+        if (!isCardMenuButtonClick(event)) return;
         const target = event.target;
-        if (!(target instanceof Element)) return;
-        // 伪元素点击会落到卡片本身；只有卡片右上角按钮区域内的点击才接管
-        if (!target.matches('.element-DxJD')) return;
-        if (target.closest('.selectModeEnabled-RiCw')) return;
-        const rect = target.getBoundingClientRect();
-        const x = event.clientX - rect.left;
-        const y = event.clientY - rect.top;
-        if (
-            x < rect.width - MENU_INSET - MENU_WIDTH
-            || x > rect.width - MENU_INSET
-            || y < MENU_INSET
-            || y > MENU_INSET + MENU_HEIGHT
-        ) return;
         event.preventDefault();
         event.stopPropagation();
+        if (menuOpenAtPress) {
+            menuOpenAtPress = false;
+            // 站点通常已随按下关闭了菜单；若仍在，则补发 Escape 复用站点关闭逻辑
+            if (isContextMenuOpen()) {
+                document.dispatchEvent(new KeyboardEvent('keydown', {
+                    key: 'Escape',
+                    code: 'Escape',
+                    keyCode: 27,
+                    which: 27,
+                    bubbles: true,
+                    cancelable: true,
+                    composed: true,
+                }));
+            }
+            return;
+        }
         // 站点把右键菜单绑在铺满卡片的覆盖链接上，必须从它派发 contextmenu 才会触发
         const menuTarget = target.querySelector('.permalink-Wc76') ?? target;
         menuTarget.dispatchEvent(new MouseEvent('contextmenu', {
@@ -308,6 +341,8 @@ ${RBD_HANDLE} {
     };
 
     const options = { capture: true, passive: true };
+    const pressEvent = 'PointerEvent' in window ? 'pointerdown' : 'mousedown';
+    document.addEventListener(pressEvent, onMenuPress, true);
     document.addEventListener('click', onCardMenuClick, true);
     document.addEventListener('click', onRowClick, true);
     document.addEventListener('touchstart', onTouchStart, options);
@@ -317,6 +352,7 @@ ${RBD_HANDLE} {
 
     return () => {
         style.remove();
+        document.removeEventListener(pressEvent, onMenuPress, true);
         document.removeEventListener('click', onCardMenuClick, true);
         document.removeEventListener('click', onRowClick, true);
         document.removeEventListener('touchstart', onTouchStart, options);
