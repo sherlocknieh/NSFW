@@ -287,6 +287,8 @@ ${RBD_HANDLE} {
             button: 2,
             buttons: 2,
         }));
+        // 站点打开菜单时会同步把焦点落到覆盖链接，触发卡片 :focus-within 强调色让 ⋯ 变色；立即失焦恢复原色
+        if (menuTarget instanceof HTMLElement && document.activeElement === menuTarget) menuTarget.blur();
     };
 
     const onRowClick = (event) => {
