@@ -1,12 +1,10 @@
-// raindrop.io 触屏增强：书签卡片的操作栏只在 `.element-DxJD:hover` 下 display: grid，
+// raindrop.io 书签管理增强：书签卡片的操作栏只在 `.element-DxJD:hover` 下 display: grid，
 // 触屏没有悬停态，手机上等于无法管理书签；标签编辑页的删除叉同理。
-// 窄屏下卡片操作栏收成卡片右上角的 `⋯` 按钮，点它触发站点原生编辑按钮，
+// 卡片操作栏收成卡片右上角的 `⋯` 按钮，点它触发站点原生编辑按钮，
 // 不再平铺三个操作按钮。用卡片自身的伪元素做按钮、事件委托处理点击，不插 DOM 节点。
 // 侧栏收藏夹的排序/嵌套由站点自带的 react-beautiful-dnd 长按驱动，这里补
 // 长按窗口内的手指抖动容错、虚拟列表抬起后的触摸事件转发，以及拖拽时的滚动冻结。
-// 只对触屏或窄屏生效，其余环境不注入样式。
-
-const MOBILE_QUERY = '(hover: none), (pointer: coarse), (max-width: 767px)';
+// 样式与监听不对屏幕宽度或设备做限制，所有环境都生效。
 
 // 收藏夹树的拖拽由 react-beautiful-dnd 提供；这两个属性是库契约，不是站点 hash class
 const RBD_HANDLE = '[data-rbd-drag-handle-draggable-id]';
@@ -26,7 +24,7 @@ const STYLE = `
     padding-inline-end: 52px;
 }
 .element-DxJD .actions-iba3 {
-    /* 窄屏不再平铺操作按钮，统一走卡片右上角 ⋯ 进编辑页 */
+    /* 不再平铺操作按钮，统一走卡片右上角 ⋯ 进编辑页 */
     display: none !important;
 }
 /* ⋯ 挂在卡片自身伪元素上：卡片子节点被 React 重渲染也不会丢 */
@@ -50,7 +48,7 @@ const STYLE = `
     display: none !important;
 }
 
-/* 标签编辑页：删除叉同样只在 :hover 下出现，触屏上换成常显 */
+/* 标签编辑页：删除叉同样只在 :hover 下出现，改为常显 */
 .token-IUgz .close-kBsL { display: block !important; }
 .token-IUgz .icon-IS5D { display: none !important; }
 `;
@@ -64,8 +62,6 @@ const STYLE = `
 const JITTER_PX = 8;
 const PENDING_SAFETY_MS = 250;
 const BRIDGE_EVENTS = ['touchmove', 'touchend', 'touchcancel'];
-
-let cleanup = null;
 
 function isDragLifted() {
     return Boolean(document.querySelector(RBD_LIFTED));
@@ -84,14 +80,13 @@ function findScrollParent(el) {
 function enable() {
     const style = document.createElement('style');
     style.dataset.nsfwRd = '1';
-    // 整个规则包在媒体查询里，样式只在该环境生效，注入本身不改变桌面布局
-    style.textContent = `@media ${MOBILE_QUERY} {${STYLE}
+    style.textContent = `${STYLE}
 /* 长按时不要弹出文字选择/系统菜单（iOS 的 callout），拖拽由 rbd 接管 */
 ${RBD_HANDLE} {
     -webkit-touch-callout: none;
     -webkit-user-select: none;
     user-select: none;
-}}`;
+}`;
     document.head.appendChild(style);
 
     let pending = null;
@@ -330,23 +325,5 @@ export const manifest = { id: 'raindrop', order: 90, init: initRaindropHandler }
 
 export default function initRaindropHandler() {
     if (window.location.hostname !== 'app.raindrop.io') return;
-    const media = window.matchMedia(MOBILE_QUERY);
-    const sync = () => {
-        if (media.matches) {
-            if (!cleanup) cleanup = enable();
-        } else if (cleanup) {
-            cleanup();
-            cleanup = null;
-        }
-    };
-    sync();
-    // 旧版 Safari 只有 addListener/removeListener
-    const listen = media.addEventListener ? 'addEventListener' : 'addListener';
-    const unlisten = media.addEventListener ? 'removeEventListener' : 'removeListener';
-    media[listen]('change', sync);
-    return () => {
-        media[unlisten]('change', sync);
-        cleanup?.();
-        cleanup = null;
-    };
+    return enable();
 }

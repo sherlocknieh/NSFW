@@ -10,8 +10,6 @@
 
 **规避**：安装时内联的那一份仍然生效，只是不更新。需要持续更新就导入 `.dev/build/nsfw-tools.user.js` 本地文件并保持 TM 编辑器打开；不要改 handler 的 hostname 判断或 `@match`，那些和数据注入无关。
 
-另外 raindrop 的 handler 只在 `(hover: none), (pointer: coarse), (max-width: 767px)` 命中时才注入样式：桌面宽度即使脚本正常执行也看不到变化，必须用 DevTools 设备模拟或真机验证。
-
 ## 重复注入后出现两份功能
 
 **现象**：改一次源码，页面上出现两套按钮/链接，或背景播放把原型包了多层。
