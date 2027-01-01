@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NSFW Tools
 // @namespace    https://github.com/sherlocknieh/
-// @version      2027.01.02.0023
+// @version      2027.01.02.0328
 // @description  为各类网站修补浏览体验的油猴脚本集
 // @icon         data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAMAAAD04JH5AAAAM1BMVEX//////////v730NDyrq7tkZHoc3PiTk7gPj7cJibQ0NCurq6Kiop0dHQuLi4CAgJSUlLIUvwUAAAAAXRSTlMAQObYZgAABNtJREFUeNrtW+uStCoMXIiA6218/6f9SsWRBKJRUU6d2vzaHZ3pJmnCLfz8/NmfXTRF7GVsHRu8w0IpmMCgMta6r1lrKpge6GdJzC2HyjpX/8ZWO1vBgxwmdKhMEjsgYSYSD3CYPA/W/QrM2WpSRF54rcGI0D0HM7mhGHxmCgo0mPoc/CwHA1kCoc63PvTCXQZK6+oi/EyhuhkHpcFeh5/M3nHCzebfdoLS2hzozNv+W+YiA6WBb75zc/ZfrTLW7bx8KQyKdb+zZhl4yGgIhsuUrjrPQOkq6dl6GXAYg8qmv3WagUqHf85v+5bOGrU5xyCNPwlaYsnYnWKQxJfCcxROMEjhOyOHnywRCDEDpavoy/Yw9pEW4hQqVGJC//XJ5jNxkPWFRP5xp5vvnZD4oWMGWtOvnXc/GwYH+rwAL7n/q8WzQowFeAs/ZnAkgyhuN/EjBgdBUNpmxo8Y2D0XRAHIgB8x2AsCkADYHPiaeNUBSHvA1f5PjTSL7wnkzToTvtZQk3bJHHBi9DuySuQCQjSTABazxLUCB+QSgA+CO3YB0JeyGmkcHDsgLz4Z4lIuUPiVjApcrMLNiwnQN7Ibad/BKJDdAcQF8YigkAQfcAB2gYu2LjDBzF1gMbMXA9wH8iXh0FCeo/0A9wGaBJvZKKum7bq+77q2ETKwKMiYAKZHJNgOn8k6/OG4fPr5fIZeRqFCTgZeAjgLN73H6cNPu09oQychgHSORYA7IYpA+21oCNJ/iIkYYBDFSiDoA82YxGjXlo9rIAZJFAwrAoUksEVgaz4msNAa2smvXSJA7TiOYxvHgM0E5BEB6kdCoEGqXJ6OkULiqIQiwJMCrEHc0qH1EQ8IIK8v8RjgmIDmVIjTkAkJDB2sktucjCHbWAQcAYtgFNMJQgJjs2k+8gAmIAgBaSdHIEhDvlXUA7BooAnQRBpAkbaIQBiceCCgBPAHiwhbCQGQEKg5AsEP+m4wpWCfKJEDeAJBb3d3CKwMhsEnirGJv/AoAd30QY5ah4JmHLx5drMF5DIS0G2QpNfRsPkkLU2ghlshGDHG0spmSOEPuTwQ9IJVAn3X+VDMKGkCnwcI+DECAmeMc34IJLCJID8BnPt8u+dEAHo6v1h7wfx3+HMiAoJEREbHMRqPJYnISVIxQyBo8vZ4FBDgUzEzGDG94DIBwxLAT2QEuvMEuOGYnZAwBEjQ5Rpgp8VYnnBEoE/MiBCeYEr2ixYGeGkaTEoX8z19+af5Qi7TznZAdHYJBCA1CKblyczWBcuCbVqO4ZhZ8c60PL0wYQnQoYDOBxjjFybM0owlEDHoJfg7S7MfSC5OeQJkcdpK8MniFBNgludNwr4Sbdqu7/s+z/Icp6K8m5TJCEQbdaW3aF7fpIp3yd7dpktslZbeqCy/VfvwZrVgv770dn35Awt6ZvX6kU35Q6vix3blDy6LH92WP7wufnxfvoAhUcPzcglH8SKW8mU85QuZMpZyRT8jLyb7pZajmE1eVlm6nK98QWP5ks7yRa3ly3rLFzYfVNa/UNq9FLfv160/W9xevry//AWH/8AVj/KXXJYrXkWv+ZS/6HSFQmZ4HwhdyTg8cdltpSC47mcfuu735cBeeKzdwxceVw7rlU+TuvIJL907VdtouP31/tXbYtd+/+z/Zf8Amu70Dr50XGEAAAAASUVORK5CYII=
 // @homepageURL  https://github.com/sherlocknieh/NSFW
@@ -7899,6 +7899,20 @@ button[${BUSY_ATTR}]::before {
         <path d="m6 6 12 12"></path>
     </svg>
 `;
+	var PREV_ICON = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
+        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round" aria-hidden="true">
+        <path d="m15 18-6-6 6-6"></path>
+    </svg>
+`;
+	var NEXT_ICON = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
+        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round" aria-hidden="true">
+        <path d="m9 18 6-6-6-6"></path>
+    </svg>
+`;
 	var CSS = `
 ${OFFICIAL_MESSAGE_GROUP_SELECTOR} img {
     cursor: zoom-in;
@@ -7930,15 +7944,12 @@ ${OFFICIAL_MESSAGE_GROUP_SELECTOR} img {
     cursor: zoom-out;
     user-select: none;
 }
-.sichang-image-viewer-close {
+.sichang-image-viewer-close,
+.sichang-image-viewer-nav {
     position: absolute;
-    top: 12px;
-    right: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
     padding: 0;
     border: 0;
     border-radius: 999px;
@@ -7946,22 +7957,58 @@ ${OFFICIAL_MESSAGE_GROUP_SELECTOR} img {
     color: #fff;
     cursor: pointer;
 }
-.sichang-image-viewer-close:hover {
+.sichang-image-viewer-close:hover,
+.sichang-image-viewer-nav:hover:not(:disabled) {
     background: rgba(0, 0, 0, .68);
 }
-.sichang-image-viewer-close:focus-visible {
+.sichang-image-viewer-close:focus-visible,
+.sichang-image-viewer-nav:focus-visible {
     outline: 2px solid #fff;
     outline-offset: 2px;
+}
+.sichang-image-viewer-close {
+    top: 12px;
+    right: 12px;
+    width: 36px;
+    height: 36px;
+}
+.sichang-image-viewer-nav {
+    top: 50%;
+    width: 40px;
+    height: 40px;
+    transform: translateY(-50%);
+}
+.sichang-image-viewer-prev {
+    left: 12px;
+}
+.sichang-image-viewer-next {
+    right: 12px;
+}
+.sichang-image-viewer-nav[hidden] {
+    display: none;
+}
+.sichang-image-viewer-nav:disabled {
+    opacity: .28;
+    cursor: default;
 }
 .sichang-image-viewer-close svg {
     display: block;
     width: 18px;
     height: 18px;
 }
+.sichang-image-viewer-nav svg {
+    display: block;
+    width: 22px;
+    height: 22px;
+}
 `;
 	function createImageViewer() {
 		let viewer = null;
 		let imageEl = null;
+		let prevButton = null;
+		let nextButton = null;
+		let images = [];
+		let index = -1;
 		function ensureStyle() {
 			if (document.getElementById(STYLE_ID)) return;
 			const style = document.createElement("style");
@@ -7979,26 +8026,71 @@ ${OFFICIAL_MESSAGE_GROUP_SELECTOR} img {
 			viewer.hidden = true;
 			viewer.innerHTML = `
             <button type="button" class="sichang-image-viewer-close" aria-label="关闭大图" title="关闭">${CLOSE_ICON}</button>
+            <button type="button" class="sichang-image-viewer-nav sichang-image-viewer-prev" aria-label="上一张" title="上一张">${PREV_ICON}</button>
+            <button type="button" class="sichang-image-viewer-nav sichang-image-viewer-next" aria-label="下一张" title="下一张">${NEXT_ICON}</button>
             <img class="sichang-image-viewer-image" alt="">
         `;
 			viewer.addEventListener("click", close);
 			document.body.appendChild(viewer);
 			imageEl = viewer.querySelector(".sichang-image-viewer-image");
+			prevButton = viewer.querySelector(".sichang-image-viewer-prev");
+			nextButton = viewer.querySelector(".sichang-image-viewer-next");
+			prevButton.addEventListener("click", (event) => {
+				event.stopPropagation();
+				stepImage(-1);
+			});
+			nextButton.addEventListener("click", (event) => {
+				event.stopPropagation();
+				stepImage(1);
+			});
+		}
+		function showImage(target) {
+			const item = images[target];
+			if (!item) return;
+			index = target;
+			imageEl.src = item.src;
+			imageEl.alt = item.alt;
+			viewer.hidden = false;
+			const many = images.length > 1;
+			prevButton.hidden = !many;
+			nextButton.hidden = !many;
+			prevButton.disabled = index <= 0;
+			nextButton.disabled = index >= images.length - 1;
 		}
 		function close() {
 			if (!viewer) return;
 			viewer.hidden = true;
 			imageEl.removeAttribute("src");
 			imageEl.alt = "";
+			images = [];
+			index = -1;
 		}
 		function open(img) {
 			ensureStyle();
 			if (!viewer) buildViewer();
 			const src = img.currentSrc || img.src;
 			if (!src) return;
-			imageEl.src = src;
-			imageEl.alt = img.alt || "";
-			viewer.hidden = false;
+			const groupImages = [...document.querySelectorAll(`${OFFICIAL_MESSAGE_GROUP_SELECTOR} img`)].filter((el) => el !== imageEl && (el.currentSrc || el.src));
+			images = groupImages.map((el) => ({
+				src: el.currentSrc || el.src,
+				alt: el.alt || ""
+			}));
+			const position = groupImages.indexOf(img);
+			index = position >= 0 ? position : images.findIndex((item) => item.src === src);
+			if (index < 0) {
+				images = [{
+					src,
+					alt: img.alt || ""
+				}];
+				index = 0;
+			}
+			showImage(index);
+		}
+		function stepImage(delta) {
+			if (!viewer || viewer.hidden) return;
+			const target = index + delta;
+			if (target < 0 || target >= images.length) return;
+			showImage(target);
 		}
 		function chatImageOf(target) {
 			if (!(target instanceof Element)) return null;
@@ -8015,10 +8107,17 @@ ${OFFICIAL_MESSAGE_GROUP_SELECTOR} img {
 			open(img);
 		}
 		function onKeyDown(event) {
-			if (event.key !== "Escape" || !viewer || viewer.hidden) return;
+			if (!viewer || viewer.hidden) return;
+			if (event.key === "Escape") {
+				event.preventDefault();
+				event.stopPropagation();
+				close();
+				return;
+			}
+			if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
 			event.preventDefault();
 			event.stopPropagation();
-			close();
+			stepImage(event.key === "ArrowLeft" ? -1 : 1);
 		}
 		document.addEventListener("click", onDocumentClick, { capture: true });
 		window.addEventListener("keydown", onKeyDown, true);
@@ -8030,6 +8129,10 @@ ${OFFICIAL_MESSAGE_GROUP_SELECTOR} img {
 				viewer?.remove();
 				viewer = null;
 				imageEl = null;
+				prevButton = null;
+				nextButton = null;
+				images = [];
+				index = -1;
 				document.getElementById(STYLE_ID)?.remove();
 			}
 		};

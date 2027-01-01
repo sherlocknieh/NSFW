@@ -88,7 +88,7 @@
 | 生成图片提示词 / 转写提示词 / 图片模型 | `CHAT_IMAGE_PATH`（`/api/chat/image`）、`GENERATED_IMAGE_SELECTOR`、`IMAGE_MODEL_STORE_KEY`、`createImagePrompt`、`data-sichang-image-prompt` | `image-prompt.js`、`constants.js` |
 | 图片建议 / 自动建议 / 自拍 / 改图 | `createMessageInsights`、`collectSuggestions`、`data-sichang-image-suggestions`、`sis-head` | `message-insights.js` |
 | 多图排列 / 图片并排 / 回答里图片挤一起 | `markMediaRows`、`data-sichang-media-row`、`data-sichang-media-cell`、`MEDIA_CSS` | `add-bubble.js` |
-| 点击查看大图 / 放大图片 / 灯箱 | `createImageViewer`、`data-sichang-image-viewer`、`.sichang-image-viewer`、`.sichang-image-viewer-image` | `image-viewer.js` |
+| 点击查看大图 / 放大图片 / 灯箱 / 上一张下一张 | `createImageViewer`、`data-sichang-image-viewer`、`.sichang-image-viewer`、`.sichang-image-viewer-prev`、`.sichang-image-viewer-next`、`stepImage` | `image-viewer.js` |
 | 分支模型 / 1/2 变体模型 | `variantInfo`、`data-sichang-variant-model`、`fiberMessage` | `message-insights.js`、`official-page.js` |
 | 积分 / 余额 / 模型消耗 | `.credits`、`createAccountStatus`、`BILLING_PATH`、`MODELS_PATH`、`creditCost` | `account-status.js`、`panel.js`、`constants.js` |
 | 对话代码块折叠、复制 / 展开代码 / 默认一行 | `CHAT_CODE_BLOCK_SELECTOR`（`pre` + `.chat-status-panel`）、`CODE_ACTIONS_SELECTOR`、`CODE_COPY_SELECTOR`、`CODE_FOLD_TOGGLE_SELECTOR`、`data-sichang-code-fold`、`sichang-code-collapsed`、`peekHeight`、`syncBlock` | `code-fold.js`、`constants.js` |
@@ -193,6 +193,7 @@
 | `.sichang-image-viewer` | 全屏大图灯箱遮罩 | `image-viewer.js` |
 | `.sichang-image-viewer-image` | 灯箱内按原图比例显示的大图 | `image-viewer.js` |
 | `.sichang-image-viewer-close` | 灯箱右上角关闭按钮 | `image-viewer.js` |
+| `.sichang-image-viewer-prev` / `.sichang-image-viewer-next` | 灯箱上一张 / 下一张按钮 | `image-viewer.js` |
 | `.sichang-image-suggestions` | 助手消息末尾的「图片建议 N」块（`[data-open]` 控制展开） | `message-insights.js` |
 | `.sichang-variant-model` | `1/2` 翻页组后的当前分支模型标签 | `message-insights.js` |
 | `.credits` | 面板标题栏的积分位（`.low` 表示不足） | `panel.js`、`account-status.js` |
