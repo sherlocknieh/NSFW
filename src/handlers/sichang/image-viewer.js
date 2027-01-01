@@ -3,6 +3,8 @@ import { OFFICIAL_MESSAGE_GROUP_SELECTOR } from './constants.js';
 
 const STYLE_ID = 'sichang-image-viewer-style';
 const VIEWER_ATTR = 'data-sichang-image-viewer';
+const SWIPE_THRESHOLD = 48;
+const CLICK_SUPPRESS_MS = 400;
 const CLOSE_ICON = `
     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -40,6 +42,7 @@ ${OFFICIAL_MESSAGE_GROUP_SELECTOR} img {
     box-sizing: border-box;
     background: rgba(0, 0, 0, .82);
     cursor: zoom-out;
+    touch-action: none;
 }
 .sichang-image-viewer[hidden] {
     display: none;
@@ -55,6 +58,7 @@ ${OFFICIAL_MESSAGE_GROUP_SELECTOR} img {
     box-shadow: 0 20px 60px rgba(0, 0, 0, .45);
     cursor: zoom-out;
     user-select: none;
+    -webkit-user-drag: none;
 }
 .sichang-image-viewer-close,
 .sichang-image-viewer-nav {
@@ -122,6 +126,8 @@ export function createImageViewer() {
     let nextButton = null;
     let images = [];
     let index = -1;
+    let activePointer = null;
+    let suppressClickUntil = 0;
 
     function ensureStyle() {
         if (document.getElementById(STYLE_ID)) return;
@@ -143,13 +149,22 @@ export function createImageViewer() {
             <button type="button" class="sichang-image-viewer-close" aria-label="关闭大图" title="关闭">${CLOSE_ICON}</button>
             <button type="button" class="sichang-image-viewer-nav sichang-image-viewer-prev" aria-label="上一张" title="上一张">${PREV_ICON}</button>
             <button type="button" class="sichang-image-viewer-nav sichang-image-viewer-next" aria-label="下一张" title="下一张">${NEXT_ICON}</button>
-            <img class="sichang-image-viewer-image" alt="">
+            <img class="sichang-image-viewer-image" alt="" draggable="false">
         `;
-        viewer.addEventListener('click', close);
+        viewer.addEventListener('click', onViewerClick);
+        viewer.addEventListener('dragstart', event => event.preventDefault());
+        viewer.addEventListener('pointerdown', onPointerDown);
+        viewer.addEventListener('pointerup', onPointerUp);
+        viewer.addEventListener('pointercancel', onPointerCancel);
         document.body.appendChild(viewer);
         imageEl = viewer.querySelector('.sichang-image-viewer-image');
         prevButton = viewer.querySelector('.sichang-image-viewer-prev');
         nextButton = viewer.querySelector('.sichang-image-viewer-next');
+        const closeButton = viewer.querySelector('.sichang-image-viewer-close');
+        closeButton.addEventListener('click', event => {
+            event.stopPropagation();
+            close();
+        });
         prevButton.addEventListener('click', event => {
             event.stopPropagation();
             stepImage(-1);
@@ -176,6 +191,13 @@ export function createImageViewer() {
 
     function close() {
         if (!viewer) return;
+        if (activePointer && viewer.hasPointerCapture?.(activePointer.id)) {
+            try {
+                viewer.releasePointerCapture(activePointer.id);
+            } catch {}
+        }
+        activePointer = null;
+        suppressClickUntil = 0;
         viewer.hidden = true;
         imageEl.removeAttribute('src');
         imageEl.alt = '';
@@ -205,6 +227,48 @@ export function createImageViewer() {
         const target = index + delta;
         if (target < 0 || target >= images.length) return;
         showImage(target);
+    }
+
+    function onPointerDown(event) {
+        if (!viewer || viewer.hidden) return;
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        if (event.target.closest('button')) return;
+        activePointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+        try {
+            viewer.setPointerCapture(event.pointerId);
+        } catch {}
+    }
+
+    function onPointerUp(event) {
+        if (!activePointer || event.pointerId !== activePointer.id) return;
+        const dx = event.clientX - activePointer.x;
+        const dy = event.clientY - activePointer.y;
+        activePointer = null;
+        try {
+            viewer.releasePointerCapture(event.pointerId);
+        } catch {}
+        // 只有横向位移超过阈值且大于纵向位移才切换，避免轻微抖动或竖向拖拽误触
+        if (Math.abs(dx) < SWIPE_THRESHOLD || Math.abs(dx) <= Math.abs(dy)) return;
+        suppressClickUntil = performance.now() + CLICK_SUPPRESS_MS;
+        stepImage(dx < 0 ? 1 : -1);
+    }
+
+    function onPointerCancel(event) {
+        if (!activePointer || event.pointerId !== activePointer.id) return;
+        activePointer = null;
+        try {
+            viewer.releasePointerCapture(event.pointerId);
+        } catch {}
+    }
+
+    function onViewerClick(event) {
+        if (performance.now() < suppressClickUntil) {
+            suppressClickUntil = 0;
+            event.preventDefault();
+            event.stopPropagation();
+            return;
+        }
+        close();
     }
 
     function chatImageOf(target) {
@@ -253,6 +317,8 @@ export function createImageViewer() {
             nextButton = null;
             images = [];
             index = -1;
+            activePointer = null;
+            suppressClickUntil = 0;
             document.getElementById(STYLE_ID)?.remove();
         },
     };

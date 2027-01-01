@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NSFW Tools
 // @namespace    https://github.com/sherlocknieh/
-// @version      2027.01.02.0328
+// @version      2027.01.02.0344
 // @description  为各类网站修补浏览体验的油猴脚本集
 // @icon         data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAMAAAD04JH5AAAAM1BMVEX//////////v730NDyrq7tkZHoc3PiTk7gPj7cJibQ0NCurq6Kiop0dHQuLi4CAgJSUlLIUvwUAAAAAXRSTlMAQObYZgAABNtJREFUeNrtW+uStCoMXIiA6218/6f9SsWRBKJRUU6d2vzaHZ3pJmnCLfz8/NmfXTRF7GVsHRu8w0IpmMCgMta6r1lrKpge6GdJzC2HyjpX/8ZWO1vBgxwmdKhMEjsgYSYSD3CYPA/W/QrM2WpSRF54rcGI0D0HM7mhGHxmCgo0mPoc/CwHA1kCoc63PvTCXQZK6+oi/EyhuhkHpcFeh5/M3nHCzebfdoLS2hzozNv+W+YiA6WBb75zc/ZfrTLW7bx8KQyKdb+zZhl4yGgIhsuUrjrPQOkq6dl6GXAYg8qmv3WagUqHf85v+5bOGrU5xyCNPwlaYsnYnWKQxJfCcxROMEjhOyOHnywRCDEDpavoy/Yw9pEW4hQqVGJC//XJ5jNxkPWFRP5xp5vvnZD4oWMGWtOvnXc/GwYH+rwAL7n/q8WzQowFeAs/ZnAkgyhuN/EjBgdBUNpmxo8Y2D0XRAHIgB8x2AsCkADYHPiaeNUBSHvA1f5PjTSL7wnkzToTvtZQk3bJHHBi9DuySuQCQjSTABazxLUCB+QSgA+CO3YB0JeyGmkcHDsgLz4Z4lIuUPiVjApcrMLNiwnQN7Ibad/BKJDdAcQF8YigkAQfcAB2gYu2LjDBzF1gMbMXA9wH8iXh0FCeo/0A9wGaBJvZKKum7bq+77q2ETKwKMiYAKZHJNgOn8k6/OG4fPr5fIZeRqFCTgZeAjgLN73H6cNPu09oQychgHSORYA7IYpA+21oCNJ/iIkYYBDFSiDoA82YxGjXlo9rIAZJFAwrAoUksEVgaz4msNAa2smvXSJA7TiOYxvHgM0E5BEB6kdCoEGqXJ6OkULiqIQiwJMCrEHc0qH1EQ8IIK8v8RjgmIDmVIjTkAkJDB2sktucjCHbWAQcAYtgFNMJQgJjs2k+8gAmIAgBaSdHIEhDvlXUA7BooAnQRBpAkbaIQBiceCCgBPAHiwhbCQGQEKg5AsEP+m4wpWCfKJEDeAJBb3d3CKwMhsEnirGJv/AoAd30QY5ah4JmHLx5drMF5DIS0G2QpNfRsPkkLU2ghlshGDHG0spmSOEPuTwQ9IJVAn3X+VDMKGkCnwcI+DECAmeMc34IJLCJID8BnPt8u+dEAHo6v1h7wfx3+HMiAoJEREbHMRqPJYnISVIxQyBo8vZ4FBDgUzEzGDG94DIBwxLAT2QEuvMEuOGYnZAwBEjQ5Rpgp8VYnnBEoE/MiBCeYEr2ixYGeGkaTEoX8z19+af5Qi7TznZAdHYJBCA1CKblyczWBcuCbVqO4ZhZ8c60PL0wYQnQoYDOBxjjFybM0owlEDHoJfg7S7MfSC5OeQJkcdpK8MniFBNgludNwr4Sbdqu7/s+z/Icp6K8m5TJCEQbdaW3aF7fpIp3yd7dpktslZbeqCy/VfvwZrVgv770dn35Awt6ZvX6kU35Q6vix3blDy6LH92WP7wufnxfvoAhUcPzcglH8SKW8mU85QuZMpZyRT8jLyb7pZajmE1eVlm6nK98QWP5ks7yRa3ly3rLFzYfVNa/UNq9FLfv160/W9xevry//AWH/8AVj/KXXJYrXkWv+ZS/6HSFQmZ4HwhdyTg8cdltpSC47mcfuu735cBeeKzdwxceVw7rlU+TuvIJL907VdtouP31/tXbYtd+/+z/Zf8Amu70Dr50XGEAAAAASUVORK5CYII=
 // @homepageURL  https://github.com/sherlocknieh/NSFW
@@ -1535,6 +1535,12 @@ ${toggleSelector}[hidden] { display: none; }
 		const y = event.clientY - rect.top;
 		return !(x < rect.width - MENU_INSET - MENU_WIDTH || x > rect.width - MENU_INSET || y < MENU_INSET || y > 36);
 	}
+	function isPointInElement(event, el) {
+		if (!(el instanceof Element)) return false;
+		const rect = el.getBoundingClientRect();
+		if (!rect.width && !rect.height) return false;
+		return event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom;
+	}
 	function findScrollParent(el) {
 		let node = el?.parentElement;
 		while (node && node !== document.body) {
@@ -1709,6 +1715,16 @@ ${RBD_HANDLE} {
 			}));
 			if (menuTarget instanceof HTMLElement && document.activeElement === menuTarget) menuTarget.blur();
 		};
+		const onCardPress = (event) => {
+			if (event.defaultPrevented || isCardMenuButtonClick(event)) return;
+			const target = event.target;
+			if (!(target instanceof Element)) return;
+			if (target.closest(".select-BIuO, .actions-iba3")) return;
+			const card = target.closest(".element-DxJD");
+			if (!card) return;
+			if (isPointInElement(event, card.querySelector(".info-drai.info-H63s"))) return;
+			event.preventDefault();
+		};
 		const onCardSelectClick = (event) => {
 			if (event.defaultPrevented || isCardMenuButtonClick(event)) return;
 			const target = event.target;
@@ -1717,13 +1733,7 @@ ${RBD_HANDLE} {
 			if (target.closest(".actions-iba3")) return;
 			const card = target.closest(".element-DxJD");
 			if (!card) return;
-			const inArea = (el) => {
-				if (!(el instanceof Element)) return false;
-				const rect = el.getBoundingClientRect();
-				if (!rect.width && !rect.height) return false;
-				return event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom;
-			};
-			if (inArea(card.querySelector(".info-drai.info-H63s"))) {
+			if (isPointInElement(event, card.querySelector(".info-drai.info-H63s"))) {
 				if (target.closest(".permalink-Wc76")) return;
 				const link = card.querySelector(".permalink-Wc76");
 				if (link instanceof HTMLAnchorElement) {
@@ -1733,7 +1743,7 @@ ${RBD_HANDLE} {
 				}
 				return;
 			}
-			if (inArea(card.querySelector(".title-yyxF"))) {
+			if (isPointInElement(event, card.querySelector(".title-yyxF"))) {
 				const edit = card.querySelector("[data-button=\"edit\"]");
 				if (!(edit instanceof HTMLElement)) return;
 				event.preventDefault();
@@ -1794,6 +1804,7 @@ ${RBD_HANDLE} {
 		};
 		const pressEvent = "PointerEvent" in window ? "pointerdown" : "mousedown";
 		document.addEventListener(pressEvent, onMenuPress, true);
+		document.addEventListener("mousedown", onCardPress, true);
 		document.addEventListener("click", onCardMenuClick, true);
 		document.addEventListener("click", onCardSelectClick, true);
 		document.addEventListener("click", onRowClick, true);
@@ -1804,6 +1815,7 @@ ${RBD_HANDLE} {
 		return () => {
 			style.remove();
 			document.removeEventListener(pressEvent, onMenuPress, true);
+			document.removeEventListener("mousedown", onCardPress, true);
 			document.removeEventListener("click", onCardMenuClick, true);
 			document.removeEventListener("click", onCardSelectClick, true);
 			document.removeEventListener("click", onRowClick, true);
@@ -7891,6 +7903,8 @@ button[${BUSY_ATTR}]::before {
 	}
 	var STYLE_ID = "sichang-image-viewer-style";
 	var VIEWER_ATTR = "data-sichang-image-viewer";
+	var SWIPE_THRESHOLD = 48;
+	var CLICK_SUPPRESS_MS = 400;
 	var CLOSE_ICON = `
     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -7928,6 +7942,7 @@ ${OFFICIAL_MESSAGE_GROUP_SELECTOR} img {
     box-sizing: border-box;
     background: rgba(0, 0, 0, .82);
     cursor: zoom-out;
+    touch-action: none;
 }
 .sichang-image-viewer[hidden] {
     display: none;
@@ -7943,6 +7958,7 @@ ${OFFICIAL_MESSAGE_GROUP_SELECTOR} img {
     box-shadow: 0 20px 60px rgba(0, 0, 0, .45);
     cursor: zoom-out;
     user-select: none;
+    -webkit-user-drag: none;
 }
 .sichang-image-viewer-close,
 .sichang-image-viewer-nav {
@@ -8009,6 +8025,8 @@ ${OFFICIAL_MESSAGE_GROUP_SELECTOR} img {
 		let nextButton = null;
 		let images = [];
 		let index = -1;
+		let activePointer = null;
+		let suppressClickUntil = 0;
 		function ensureStyle() {
 			if (document.getElementById(STYLE_ID)) return;
 			const style = document.createElement("style");
@@ -8028,13 +8046,21 @@ ${OFFICIAL_MESSAGE_GROUP_SELECTOR} img {
             <button type="button" class="sichang-image-viewer-close" aria-label="关闭大图" title="关闭">${CLOSE_ICON}</button>
             <button type="button" class="sichang-image-viewer-nav sichang-image-viewer-prev" aria-label="上一张" title="上一张">${PREV_ICON}</button>
             <button type="button" class="sichang-image-viewer-nav sichang-image-viewer-next" aria-label="下一张" title="下一张">${NEXT_ICON}</button>
-            <img class="sichang-image-viewer-image" alt="">
+            <img class="sichang-image-viewer-image" alt="" draggable="false">
         `;
-			viewer.addEventListener("click", close);
+			viewer.addEventListener("click", onViewerClick);
+			viewer.addEventListener("dragstart", (event) => event.preventDefault());
+			viewer.addEventListener("pointerdown", onPointerDown);
+			viewer.addEventListener("pointerup", onPointerUp);
+			viewer.addEventListener("pointercancel", onPointerCancel);
 			document.body.appendChild(viewer);
 			imageEl = viewer.querySelector(".sichang-image-viewer-image");
 			prevButton = viewer.querySelector(".sichang-image-viewer-prev");
 			nextButton = viewer.querySelector(".sichang-image-viewer-next");
+			viewer.querySelector(".sichang-image-viewer-close").addEventListener("click", (event) => {
+				event.stopPropagation();
+				close();
+			});
 			prevButton.addEventListener("click", (event) => {
 				event.stopPropagation();
 				stepImage(-1);
@@ -8059,6 +8085,11 @@ ${OFFICIAL_MESSAGE_GROUP_SELECTOR} img {
 		}
 		function close() {
 			if (!viewer) return;
+			if (activePointer && viewer.hasPointerCapture?.(activePointer.id)) try {
+				viewer.releasePointerCapture(activePointer.id);
+			} catch {}
+			activePointer = null;
+			suppressClickUntil = 0;
 			viewer.hidden = true;
 			imageEl.removeAttribute("src");
 			imageEl.alt = "";
@@ -8091,6 +8122,47 @@ ${OFFICIAL_MESSAGE_GROUP_SELECTOR} img {
 			const target = index + delta;
 			if (target < 0 || target >= images.length) return;
 			showImage(target);
+		}
+		function onPointerDown(event) {
+			if (!viewer || viewer.hidden) return;
+			if (event.pointerType === "mouse" && event.button !== 0) return;
+			if (event.target.closest("button")) return;
+			activePointer = {
+				id: event.pointerId,
+				x: event.clientX,
+				y: event.clientY
+			};
+			try {
+				viewer.setPointerCapture(event.pointerId);
+			} catch {}
+		}
+		function onPointerUp(event) {
+			if (!activePointer || event.pointerId !== activePointer.id) return;
+			const dx = event.clientX - activePointer.x;
+			const dy = event.clientY - activePointer.y;
+			activePointer = null;
+			try {
+				viewer.releasePointerCapture(event.pointerId);
+			} catch {}
+			if (Math.abs(dx) < SWIPE_THRESHOLD || Math.abs(dx) <= Math.abs(dy)) return;
+			suppressClickUntil = performance.now() + CLICK_SUPPRESS_MS;
+			stepImage(dx < 0 ? 1 : -1);
+		}
+		function onPointerCancel(event) {
+			if (!activePointer || event.pointerId !== activePointer.id) return;
+			activePointer = null;
+			try {
+				viewer.releasePointerCapture(event.pointerId);
+			} catch {}
+		}
+		function onViewerClick(event) {
+			if (performance.now() < suppressClickUntil) {
+				suppressClickUntil = 0;
+				event.preventDefault();
+				event.stopPropagation();
+				return;
+			}
+			close();
 		}
 		function chatImageOf(target) {
 			if (!(target instanceof Element)) return null;
@@ -8133,6 +8205,8 @@ ${OFFICIAL_MESSAGE_GROUP_SELECTOR} img {
 				nextButton = null;
 				images = [];
 				index = -1;
+				activePointer = null;
+				suppressClickUntil = 0;
 				document.getElementById(STYLE_ID)?.remove();
 			}
 		};

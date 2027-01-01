@@ -92,6 +92,16 @@ function isCardMenuButtonClick(event) {
     );
 }
 
+function isPointInElement(event, el) {
+    if (!(el instanceof Element)) return false;
+    const rect = el.getBoundingClientRect();
+    if (!rect.width && !rect.height) return false;
+    return (
+        event.clientX >= rect.left && event.clientX <= rect.right
+        && event.clientY >= rect.top && event.clientY <= rect.bottom
+    );
+}
+
 function findScrollParent(el) {
     let node = el?.parentElement;
     while (node && node !== document.body) {
@@ -293,6 +303,20 @@ ${RBD_HANDLE} {
         if (menuTarget instanceof HTMLElement && document.activeElement === menuTarget) menuTarget.blur();
     };
 
+    const onCardPress = (event) => {
+        if (event.defaultPrevented || isCardMenuButtonClick(event)) return;
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        // 原生选择框、站点操作按钮保持自己的按下行为
+        if (target.closest('.select-BIuO, .actions-iba3')) return;
+        const card = target.closest('.element-DxJD');
+        if (!card) return;
+        // 底部信息区是链接入口，保留原生按下/聚焦行为
+        if (isPointInElement(event, card.querySelector('.info-drai.info-H63s'))) return;
+        // 选中与标题区域阻止覆盖链接获得焦点，否则会触发卡片 :focus-within 强调色闪烁
+        event.preventDefault();
+    };
+
     const onCardSelectClick = (event) => {
         if (event.defaultPrevented || isCardMenuButtonClick(event)) return;
         const target = event.target;
@@ -303,17 +327,8 @@ ${RBD_HANDLE} {
         if (target.closest('.actions-iba3')) return;
         const card = target.closest('.element-DxJD');
         if (!card) return;
-        const inArea = (el) => {
-            if (!(el instanceof Element)) return false;
-            const rect = el.getBoundingClientRect();
-            if (!rect.width && !rect.height) return false;
-            return (
-                event.clientX >= rect.left && event.clientX <= rect.right
-                && event.clientY >= rect.top && event.clientY <= rect.bottom
-            );
-        };
         const info = card.querySelector('.info-drai.info-H63s');
-        if (inArea(info)) {
+        if (isPointInElement(event, info)) {
             // 链接区域：覆盖链接本身就是目标时直接放行，走站点原生打开行为
             if (target.closest('.permalink-Wc76')) return;
             const link = card.querySelector('.permalink-Wc76');
@@ -325,7 +340,7 @@ ${RBD_HANDLE} {
             return;
         }
         const title = card.querySelector('.title-yyxF');
-        if (inArea(title)) {
+        if (isPointInElement(event, title)) {
             const edit = card.querySelector('[data-button="edit"]');
             if (!(edit instanceof HTMLElement)) return;
             event.preventDefault();
@@ -396,6 +411,7 @@ ${RBD_HANDLE} {
     const options = { capture: true, passive: true };
     const pressEvent = 'PointerEvent' in window ? 'pointerdown' : 'mousedown';
     document.addEventListener(pressEvent, onMenuPress, true);
+    document.addEventListener('mousedown', onCardPress, true);
     document.addEventListener('click', onCardMenuClick, true);
     document.addEventListener('click', onCardSelectClick, true);
     document.addEventListener('click', onRowClick, true);
@@ -407,6 +423,7 @@ ${RBD_HANDLE} {
     return () => {
         style.remove();
         document.removeEventListener(pressEvent, onMenuPress, true);
+        document.removeEventListener('mousedown', onCardPress, true);
         document.removeEventListener('click', onCardMenuClick, true);
         document.removeEventListener('click', onCardSelectClick, true);
         document.removeEventListener('click', onRowClick, true);
