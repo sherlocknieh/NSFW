@@ -1,7 +1,7 @@
 // raindrop.io 书签管理增强：书签卡片的操作栏只在 `.element-DxJD:hover` 下 display: grid，
 // 触屏没有悬停态，手机上等于无法管理书签；标签编辑页的删除叉同理。
-// 卡片操作栏收成卡片右上角的 `⋯` 按钮，点它触发站点原生编辑按钮，
-// 不再平铺三个操作按钮。用卡片自身的伪元素做按钮、事件委托处理点击，不插 DOM 节点。
+// 卡片操作栏收成卡片右上角的 `⋯` 按钮，点它派发 contextmenu 打开站点的
+// `.menu-wUeI` 右键菜单，不再平铺操作按钮。用卡片自身的伪元素做按钮、事件委托处理点击，不插 DOM 节点。
 // 侧栏收藏夹的排序/嵌套由站点自带的 react-beautiful-dnd 长按驱动，这里补
 // 长按窗口内的手指抖动容错、虚拟列表抬起后的触摸事件转发，以及拖拽时的滚动冻结。
 // 样式与监听不对屏幕宽度或设备做限制，所有环境都生效。
@@ -24,7 +24,7 @@ const STYLE = `
     padding-inline-end: 52px;
 }
 .element-DxJD .actions-iba3 {
-    /* 不再平铺操作按钮，统一走卡片右上角 ⋯ 进编辑页 */
+    /* 不再平铺操作按钮，统一走卡片右上角 ⋯ 右键菜单 */
     display: none !important;
 }
 /* ⋯ 挂在卡片自身伪元素上：卡片子节点被 React 重渲染也不会丢 */
@@ -240,12 +240,20 @@ ${RBD_HANDLE} {
             || y < MENU_INSET
             || y > MENU_INSET + MENU_HEIGHT
         ) return;
-        const edit = target.querySelector('[data-button="edit"]');
-        if (!(edit instanceof HTMLElement)) return;
         event.preventDefault();
         event.stopPropagation();
-        // 交给站点原生按钮自己的点击逻辑，走站内编辑浮层/路由而不是整页跳转
-        edit.click();
+        // 站点把右键菜单绑在铺满卡片的覆盖链接上，必须从它派发 contextmenu 才会触发
+        const menuTarget = target.querySelector('.permalink-Wc76') ?? target;
+        menuTarget.dispatchEvent(new MouseEvent('contextmenu', {
+            bubbles: true,
+            cancelable: true,
+            composed: true,
+            view: document.defaultView,
+            clientX: event.clientX,
+            clientY: event.clientY,
+            button: 2,
+            buttons: 2,
+        }));
     };
 
     const onRowClick = (event) => {
