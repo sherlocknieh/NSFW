@@ -45,12 +45,45 @@ audience: [developer, agent]
 单击卡片不再统一走 `.permalink-Wc76` 跳转，按区域分别处理：
 
 - 点击底部来源/日期信息区 `.info-drai.info-H63s`：放行 `.permalink-Wc76` 覆盖链接的原生点击，打开书签链接。
+- 点击描述下的标签区 `.description-G1ZJ .tags-J0JZ`：不拦截、不切换选中，放行站点官方标签链接操作。
 - 点击标题 `.title-yyxF`：阻止默认跳转并调用卡片内原生 `[data-button="edit"]` 点击，打开编辑。
 - 点击卡片其余区域：切换该卡片选中状态，可连续点击多张卡片多选。在捕获阶段阻止默认跳转，再对卡片内原生选择复选框 `.select-BIuO input[type="checkbox"]` 调用 `click()`，复用站点自己的选中类 `.checked-JJLX` 与选择模式 `.selectModeEnabled-RiCw`。
 - 原生选择框/标签 `.select-BIuO` 的点击不拦截，交给站点自己切换，避免重复触发。
 - `⋯` 按钮区域照旧弹出右键菜单，不改变选中状态；进入选择模式后站点与脚本样式一起隐藏 `⋯`。
 - 覆盖链接占满整张卡片，信息/标题/按钮区域都按点击坐标与元素矩形判断，不依赖事件目标。
 - 选中与标题区域不在 `mousedown` 上 `preventDefault()`（否则卡片原生拖拽失效）：脚本记录按下区域，在覆盖链接 `focusin` 时同步失焦，避免触发卡片 `:focus-within` 强调色闪烁，`mouseup` 清理状态；底部信息区保留链接原生聚焦行为。
+
+## 卡片 DOM 树
+
+站点 class 是构建产物；节点显隐/额外分支会随视图和卡片设置变化，下面是当前版本的关键层级与职责：
+
+```text
+div.item-K3tx[style="grid-row-end: span N"]      网格/列表外层，控制跨行
+└─ article.element-DxJD[role="listitem"][data-id][draggable="true"]
+   │  状态类：.checked-JJLX 选中、.selectModeEnabled-RiCw 选择模式
+   │  脚本伪元素：::after 为卡片右上角 ⋯ 按钮
+   ├─ picture.wrap-Qx8h.masonry-svdT[role="img"]
+   │  └─ img.image-LAVC                          缩略图
+   ├─ div.about-X3Q4
+   │  ├─ div.title-yyxF                         标题：点击打开编辑
+   │  ├─ div.description-G1ZJ
+   │  │  ├─ div.excerpt-ddEH                    摘要（随站点设置可能隐藏）
+   │  │  └─ div.tags-J0JZ > a                  标签链接：点击放行官方操作（随设置可能隐藏）
+   │  └─ div.info-drai.info-H63s                底部信息区：点击打开链接
+   │     ├─ section[data-inline="true"] > span.icon-VKRw > svg > use
+   │     ├─ section                             域名
+   │     └─ section                             日期
+   ├─ div.actions-wrq5.actions-iba3             原生操作栏：脚本整体隐藏
+   │  └─ a/div.button-dQdc[data-button="..."]
+   │     // current_tab / new_tab / preview / web / copy / ask / important / tags / edit / remove
+   ├─ label.select-BIuO[title="选择"]
+   │  └─ input[type="checkbox"][readonly]       原生选择框：点击切换选中
+   └─ a.permalink-Wc76.superLink-lGgz[href]     铺满整卡的覆盖链接：按点击区域分流
+```
+
+- `.about-X3Q4` 内节点的重渲染会重建整块内容，所以 `⋯` 不插在这里，只挂在 `article` 的伪元素上。
+- `.permalink-Wc76` 覆盖整张卡片；点击坐标先按 `.title-yyxF` / `.info-drai.info-H63s` / `⋯` 按钮区域判断，其余区域切换 `.select-BIuO input` 选中。
+- `⋯` 的 `contextmenu` 绑定在 `.permalink-Wc76`，右键菜单本身渲染在 `.menu-wUeI`。
 
 ## 选择器契约
 
@@ -65,6 +98,7 @@ audience: [developer, agent]
 | `.about-X3Q4` | 文字块，右侧留 52px 避免被 `⋯` 压住 |
 | `.title-yyxF` | 卡片标题；点击打开编辑 |
 | `.info-drai.info-H63s` | 卡片底部来源/日期信息区；点击打开书签链接 |
+| `.description-G1ZJ .tags-J0JZ` | 描述下的标签区；点击放行站点官方标签操作 |
 | `[data-button="edit"]` | 站点原生编辑入口；标题点击时脚本触发它 |
 | `.selectModeEnabled-RiCw` | 选择模式标记，隐藏卡片 `::after` 的 `⋯` |
 | `.select-BIuO input[type="checkbox"]` | 卡片原生选择复选框；点击卡片时脚本触发它切换选中 |
@@ -146,7 +180,7 @@ rbd 在指针进入滚动容器边缘 25% 后会自动滚动，并且会随时�
 1. 列表、卡片、瀑布流三种视图下，卡片上不再平铺 新标签页 / 编辑 / 删除；`⋯` 按钮固定在卡片右上角，卡片子节点刷新后仍在原位，不压住标题/文案。
 2. 点 `⋯` 在卡片上弹出站点右键菜单 `.menu-wUeI`，按钮与卡片保持原色不变色，菜单内的操作可正常执行，不整页刷新；菜单打开时再次点 `⋯` 关闭菜单；点 `⋯` 不改变卡片选中状态。
 3. 点卡片非 `⋯`、非底部信息区、非标题区域：卡片切换选中且 URL 不变、不出现全屏或强调色闪烁；可连续多选；再次点击取消选中；进入选择模式后 `⋯` 随操作栏一起消失；点左上角原生选择框只切换一次；卡片原生拖拽仍可用。
-4. 点卡片底部 `.info-drai.info-H63s` 信息区：打开书签链接；点标题 `.title-yyxF`：打开站点编辑入口。
+4. 点卡片底部 `.info-drai.info-H63s` 信息区：打开书签链接；点标题 `.title-yyxF`：打开站点编辑入口；点 `.description-G1ZJ .tags-J0JZ` 标签：执行站点官方标签操作且不切换选中。
 5. 标签编辑页的标签块带 ✕。
 6. 窗口拉宽到 768px 以上：`style[data-nsfw-rd]` 仍在，卡片继续显示 `⋯` 且操作栏保持隐藏。
 7. 安卓 UA / 真机：手指按在收藏夹行中间（覆盖层上）长按约 0.2s 后出现拖拽克隆，按住时手指抖动 3–5px 不会取消；拖到另一行可排序或嵌套。必须用真实触摸验证，DevTools 里对内部节点派发合成事件会绕过覆盖层，测不出问题。

@@ -313,8 +313,11 @@ ${RBD_HANDLE} {
         if (target.closest('.select-BIuO, .actions-iba3')) return;
         const card = target.closest('.element-DxJD');
         if (!card) return;
-        // 底部信息区是链接入口，保留原生按下/聚焦行为
-        if (isPointInElement(event, card.querySelector('.info-drai.info-H63s'))) return;
+        // 底部信息区和标签区是站点官方入口，保留原生按下/聚焦行为
+        if (
+            isPointInElement(event, card.querySelector('.info-drai.info-H63s'))
+            || isPointInElement(event, card.querySelector('.description-G1ZJ .tags-J0JZ'))
+        ) return;
         // 不能用 preventDefault 阻止聚焦，否则原生拖拽也会失效；只在随后 focusin 时立即失焦
         suppressLinkFocus = true;
     };
@@ -354,6 +357,8 @@ ${RBD_HANDLE} {
             }
             return;
         }
+        // 标签区保留站点官方点击逻辑，不拦截也不切换选中
+        if (isPointInElement(event, card.querySelector('.description-G1ZJ .tags-J0JZ'))) return;
         const title = card.querySelector('.title-yyxF');
         if (isPointInElement(event, title)) {
             const edit = card.querySelector('[data-button="edit"]');
