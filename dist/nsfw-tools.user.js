@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NSFW Tools
 // @namespace    https://github.com/sherlocknieh/
-// @version      2027.01.02.1243
+// @version      2027.01.02.1608
 // @description  为各类网站修补浏览体验的油猴脚本集
 // @icon         data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAMAAAD04JH5AAAAM1BMVEX//////////v730NDyrq7tkZHoc3PiTk7gPj7cJibQ0NCurq6Kiop0dHQuLi4CAgJSUlLIUvwUAAAAAXRSTlMAQObYZgAABNtJREFUeNrtW+uStCoMXIiA6218/6f9SsWRBKJRUU6d2vzaHZ3pJmnCLfz8/NmfXTRF7GVsHRu8w0IpmMCgMta6r1lrKpge6GdJzC2HyjpX/8ZWO1vBgxwmdKhMEjsgYSYSD3CYPA/W/QrM2WpSRF54rcGI0D0HM7mhGHxmCgo0mPoc/CwHA1kCoc63PvTCXQZK6+oi/EyhuhkHpcFeh5/M3nHCzebfdoLS2hzozNv+W+YiA6WBb75zc/ZfrTLW7bx8KQyKdb+zZhl4yGgIhsuUrjrPQOkq6dl6GXAYg8qmv3WagUqHf85v+5bOGrU5xyCNPwlaYsnYnWKQxJfCcxROMEjhOyOHnywRCDEDpavoy/Yw9pEW4hQqVGJC//XJ5jNxkPWFRP5xp5vvnZD4oWMGWtOvnXc/GwYH+rwAL7n/q8WzQowFeAs/ZnAkgyhuN/EjBgdBUNpmxo8Y2D0XRAHIgB8x2AsCkADYHPiaeNUBSHvA1f5PjTSL7wnkzToTvtZQk3bJHHBi9DuySuQCQjSTABazxLUCB+QSgA+CO3YB0JeyGmkcHDsgLz4Z4lIuUPiVjApcrMLNiwnQN7Ibad/BKJDdAcQF8YigkAQfcAB2gYu2LjDBzF1gMbMXA9wH8iXh0FCeo/0A9wGaBJvZKKum7bq+77q2ETKwKMiYAKZHJNgOn8k6/OG4fPr5fIZeRqFCTgZeAjgLN73H6cNPu09oQychgHSORYA7IYpA+21oCNJ/iIkYYBDFSiDoA82YxGjXlo9rIAZJFAwrAoUksEVgaz4msNAa2smvXSJA7TiOYxvHgM0E5BEB6kdCoEGqXJ6OkULiqIQiwJMCrEHc0qH1EQ8IIK8v8RjgmIDmVIjTkAkJDB2sktucjCHbWAQcAYtgFNMJQgJjs2k+8gAmIAgBaSdHIEhDvlXUA7BooAnQRBpAkbaIQBiceCCgBPAHiwhbCQGQEKg5AsEP+m4wpWCfKJEDeAJBb3d3CKwMhsEnirGJv/AoAd30QY5ah4JmHLx5drMF5DIS0G2QpNfRsPkkLU2ghlshGDHG0spmSOEPuTwQ9IJVAn3X+VDMKGkCnwcI+DECAmeMc34IJLCJID8BnPt8u+dEAHo6v1h7wfx3+HMiAoJEREbHMRqPJYnISVIxQyBo8vZ4FBDgUzEzGDG94DIBwxLAT2QEuvMEuOGYnZAwBEjQ5Rpgp8VYnnBEoE/MiBCeYEr2ixYGeGkaTEoX8z19+af5Qi7TznZAdHYJBCA1CKblyczWBcuCbVqO4ZhZ8c60PL0wYQnQoYDOBxjjFybM0owlEDHoJfg7S7MfSC5OeQJkcdpK8MniFBNgludNwr4Sbdqu7/s+z/Icp6K8m5TJCEQbdaW3aF7fpIp3yd7dpktslZbeqCy/VfvwZrVgv770dn35Awt6ZvX6kU35Q6vix3blDy6LH92WP7wufnxfvoAhUcPzcglH8SKW8mU85QuZMpZyRT8jLyb7pZajmE1eVlm6nK98QWP5ks7yRa3ly3rLFzYfVNa/UNq9FLfv160/W9xevry//AWH/8AVj/KXXJYrXkWv+ZS/6HSFQmZ4HwhdyTg8cdltpSC47mcfuu735cBeeKzdwxceVw7rlU+TuvIJL907VdtouP31/tXbYtd+/+z/Zf8Amu70Dr50XGEAAAAASUVORK5CYII=
 // @homepageURL  https://github.com/sherlocknieh/NSFW
@@ -1478,34 +1478,33 @@ ${toggleSelector}[hidden] { display: none; }
 	var RBD_LIFTED = "[data-rbd-draggable-id][style*=\"position: fixed\"]";
 	var MENU_INSET = 8;
 	var MENU_WIDTH = 36;
+	var MENU_HEIGHT = 28;
+	var LONG_PRESS_MS = 500;
+	var LONG_PRESS_MOVE_PX = 8;
 	var STYLE$1 = `
-.element-DxJD .about-X3Q4 {
-    /* 给卡片右上角的 ⋯ 按钮留位，避免压住标题/文案 */
-    padding-inline-end: 52px;
-}
 .element-DxJD .actions-iba3 {
-    /* 不再平铺操作按钮，统一走卡片右上角 ⋯ 右键菜单 */
+    /* 不再平铺操作按钮，统一走卡片右下角 ⋯ 进编辑页 */
     display: none !important;
+}
+/* 底部详情区右侧留位，避免卡片右下角 ⋯ 压住域名/日期 */
+.element-DxJD .info-drai.info-H63s {
+    padding-inline-end: 52px;
 }
 /* ⋯ 挂在卡片自身伪元素上：卡片子节点被 React 重渲染也不会丢 */
 .element-DxJD::after {
     content: '⋯';
     position: absolute;
-    top: ${MENU_INSET}px;
     right: ${MENU_INSET}px;
-    z-index: 1;
+    bottom: ${MENU_INSET}px;
+    z-index: 2;
     display: grid;
     place-items: center;
     width: ${MENU_WIDTH}px;
-    height: 28px;
+    height: ${MENU_HEIGHT}px;
     color: inherit;
     font-size: 20px;
     line-height: 1;
     cursor: pointer;
-}
-/* 选择模式自动连 ⋯ 一起让位 */
-.selectModeEnabled-RiCw .element-DxJD::after {
-    display: none !important;
 }
 
 /* 标签编辑页：删除叉同样只在 :hover 下出现，改为常显 */
@@ -1522,24 +1521,23 @@ ${toggleSelector}[hidden] { display: none; }
 	function isDragLifted() {
 		return Boolean(document.querySelector(RBD_LIFTED));
 	}
-	function isContextMenuOpen() {
-		return Array.from(document.querySelectorAll(".menu-wUeI")).some((menu) => getComputedStyle(menu).visibility === "visible");
+	function isCardMenuPoint(card, clientX, clientY) {
+		const rect = card.getBoundingClientRect();
+		const x = clientX - rect.left;
+		const y = clientY - rect.top;
+		return !(x < rect.width - MENU_INSET - MENU_WIDTH || x > rect.width - MENU_INSET || y < rect.height - MENU_INSET - MENU_HEIGHT || y > rect.height - MENU_INSET);
 	}
 	function isCardMenuButtonClick(event) {
 		const target = event.target;
 		if (!(target instanceof Element)) return false;
 		if (!target.matches(".element-DxJD")) return false;
-		if (target.closest(".selectModeEnabled-RiCw")) return false;
-		const rect = target.getBoundingClientRect();
-		const x = event.clientX - rect.left;
-		const y = event.clientY - rect.top;
-		return !(x < rect.width - MENU_INSET - MENU_WIDTH || x > rect.width - MENU_INSET || y < MENU_INSET || y > 36);
+		return isCardMenuPoint(target, event.clientX, event.clientY);
 	}
-	function isPointInElement(event, el) {
-		if (!(el instanceof Element)) return false;
-		const rect = el.getBoundingClientRect();
-		if (!rect.width && !rect.height) return false;
-		return event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom;
+	function triggerEdit(card) {
+		const edit = card.querySelector("[data-button=\"edit\"]");
+		if (!(edit instanceof HTMLElement)) return false;
+		edit.click();
+		return true;
 	}
 	function findScrollParent(el) {
 		let node = el?.parentElement;
@@ -1554,6 +1552,14 @@ ${toggleSelector}[hidden] { display: none; }
 		const style = document.createElement("style");
 		style.dataset.nsfwRd = "1";
 		style.textContent = `${STYLE$1}
+/* 触屏长按卡片选中：关掉 iOS 长按链接预览/文字选择，避免和选中手势打架 */
+@media (hover: none), (pointer: coarse) {
+    .element-DxJD, .element-DxJD * {
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        user-select: none;
+    }
+}
 /* 长按时不要弹出文字选择/系统菜单（iOS 的 callout），拖拽由 rbd 接管 */
 ${RBD_HANDLE} {
     -webkit-touch-callout: none;
@@ -1564,8 +1570,8 @@ ${RBD_HANDLE} {
 		let pending = null;
 		let bridge = null;
 		let scrollFreeze = null;
-		let menuOpenAtPress = false;
-		let suppressLinkFocus = false;
+		let longPress = null;
+		let suppressCardClick = null;
 		const releaseScrollFreeze = () => {
 			if (!scrollFreeze) return;
 			scrollFreeze.el.removeEventListener("scroll", scrollFreeze.onScroll);
@@ -1682,93 +1688,73 @@ ${RBD_HANDLE} {
 			pending = null;
 			releaseScrollFreeze();
 		};
-		const onMenuPress = (event) => {
-			menuOpenAtPress = isContextMenuOpen() && isCardMenuButtonClick(event);
-		};
 		const onCardMenuClick = (event) => {
 			if (!isCardMenuButtonClick(event)) return;
 			const target = event.target;
+			if (!(target.querySelector("[data-button=\"edit\"]") instanceof HTMLElement)) return;
 			event.preventDefault();
 			event.stopPropagation();
-			if (menuOpenAtPress) {
-				menuOpenAtPress = false;
-				if (isContextMenuOpen()) document.dispatchEvent(new KeyboardEvent("keydown", {
-					key: "Escape",
-					code: "Escape",
-					keyCode: 27,
-					which: 27,
-					bubbles: true,
-					cancelable: true,
-					composed: true
-				}));
-				return;
-			}
-			const menuTarget = target.querySelector(".permalink-Wc76") ?? target;
-			menuTarget.dispatchEvent(new MouseEvent("contextmenu", {
-				bubbles: true,
-				cancelable: true,
-				composed: true,
-				view: document.defaultView,
-				clientX: event.clientX,
-				clientY: event.clientY,
-				button: 2,
-				buttons: 2
-			}));
-			if (menuTarget instanceof HTMLElement && document.activeElement === menuTarget) menuTarget.blur();
+			triggerEdit(target);
 		};
-		const onCardMouseDown = (event) => {
-			suppressLinkFocus = false;
-			if (event.defaultPrevented || isCardMenuButtonClick(event)) return;
+		const onCardSuppressClick = (event) => {
+			if (!suppressCardClick) return;
+			const active = performance.now() <= suppressCardClick.until && event.target instanceof Element && event.target.closest(".element-DxJD") !== null;
+			suppressCardClick = null;
+			if (!active) return;
+			event.preventDefault();
+			event.stopPropagation();
+		};
+		const cancelLongPress = () => {
+			if (!longPress) return;
+			clearTimeout(longPress.timer);
+			longPress = null;
+		};
+		const onCardTouchStart = (event) => {
+			cancelLongPress();
+			suppressCardClick = null;
+			if (event.touches.length !== 1) return;
 			const target = event.target;
 			if (!(target instanceof Element)) return;
-			if (target.closest(".select-BIuO, .actions-iba3")) return;
 			const card = target.closest(".element-DxJD");
 			if (!card) return;
-			if (isPointInElement(event, card.querySelector(".info-drai.info-H63s")) || isPointInElement(event, card.querySelector(".description-G1ZJ .tags-J0JZ"))) return;
-			suppressLinkFocus = true;
-		};
-		const onCardLinkFocus = (event) => {
-			if (!suppressLinkFocus) return;
-			const target = event.target;
-			if (!(target instanceof HTMLElement) || !target.matches(".permalink-Wc76")) return;
-			target.blur();
-			suppressLinkFocus = false;
-		};
-		const onCardMouseUp = () => {
-			suppressLinkFocus = false;
-		};
-		const onCardSelectClick = (event) => {
-			if (event.defaultPrevented || isCardMenuButtonClick(event)) return;
-			const target = event.target;
-			if (!(target instanceof Element)) return;
-			if (target.closest(".select-BIuO")) return;
-			if (target.closest(".actions-iba3")) return;
-			const card = target.closest(".element-DxJD");
-			if (!card) return;
-			if (isPointInElement(event, card.querySelector(".info-drai.info-H63s"))) {
-				if (target.closest(".permalink-Wc76")) return;
-				const link = card.querySelector(".permalink-Wc76");
-				if (link instanceof HTMLAnchorElement) {
-					event.preventDefault();
-					event.stopPropagation();
-					window.location.assign(link.href);
-				}
-				return;
-			}
-			if (isPointInElement(event, card.querySelector(".description-G1ZJ .tags-J0JZ"))) return;
-			if (isPointInElement(event, card.querySelector(".title-yyxF"))) {
-				const edit = card.querySelector("[data-button=\"edit\"]");
-				if (!(edit instanceof HTMLElement)) return;
-				event.preventDefault();
-				event.stopPropagation();
-				edit.click();
-				return;
-			}
+			if (target.closest(".select-BIuO, .actions-iba3, .description-G1ZJ .tags-J0JZ, button, input, textarea, select, [contenteditable], [role=\"button\"]")) return;
+			const touch = event.touches[0];
+			if (isCardMenuPoint(card, touch.clientX, touch.clientY)) return;
 			const checkbox = card.querySelector(".select-BIuO input[type=\"checkbox\"]");
 			if (!(checkbox instanceof HTMLInputElement)) return;
+			const timer = setTimeout(() => {
+				longPress = null;
+				if (!card.isConnected || !checkbox.isConnected) return;
+				checkbox.click();
+				suppressCardClick = {
+					card,
+					until: performance.now() + 1e3
+				};
+			}, LONG_PRESS_MS);
+			longPress = {
+				x: touch.clientX,
+				y: touch.clientY,
+				timer
+			};
+		};
+		const onCardTouchMove = (event) => {
+			if (!longPress) return;
+			if (event.touches.length !== 1) {
+				cancelLongPress();
+				return;
+			}
+			const touch = event.touches[0];
+			if (Math.hypot(touch.clientX - longPress.x, touch.clientY - longPress.y) > LONG_PRESS_MOVE_PX) cancelLongPress();
+		};
+		const onCardTouchEnd = () => {
+			cancelLongPress();
+		};
+		const onCardContextMenu = (event) => {
+			if (!longPress && !suppressCardClick) return;
+			const target = event.target;
+			if (!(target instanceof Element) || !target.closest(".element-DxJD")) return;
 			event.preventDefault();
 			event.stopPropagation();
-			checkbox.click();
 		};
 		const onRowClick = (event) => {
 			if (event.defaultPrevented) return;
@@ -1815,34 +1801,37 @@ ${RBD_HANDLE} {
 			capture: true,
 			passive: true
 		};
-		const pressEvent = "PointerEvent" in window ? "pointerdown" : "mousedown";
-		document.addEventListener(pressEvent, onMenuPress, true);
-		document.addEventListener("mousedown", onCardMouseDown, true);
-		document.addEventListener("focusin", onCardLinkFocus, true);
-		document.addEventListener("mouseup", onCardMouseUp, true);
 		document.addEventListener("click", onCardMenuClick, true);
-		document.addEventListener("click", onCardSelectClick, true);
+		document.addEventListener("click", onCardSuppressClick, true);
 		document.addEventListener("click", onRowClick, true);
+		document.addEventListener("contextmenu", onCardContextMenu, true);
+		document.addEventListener("touchstart", onCardTouchStart, options);
+		document.addEventListener("touchmove", onCardTouchMove, options);
+		document.addEventListener("touchend", onCardTouchEnd, options);
+		document.addEventListener("touchcancel", onCardTouchEnd, options);
 		document.addEventListener("touchstart", onTouchStart, options);
 		document.addEventListener("touchmove", onTouchMove, options);
 		document.addEventListener("touchend", onTouchEnd, options);
 		document.addEventListener("touchcancel", onTouchEnd, options);
 		return () => {
 			style.remove();
-			document.removeEventListener(pressEvent, onMenuPress, true);
-			document.removeEventListener("mousedown", onCardMouseDown, true);
-			document.removeEventListener("focusin", onCardLinkFocus, true);
-			document.removeEventListener("mouseup", onCardMouseUp, true);
 			document.removeEventListener("click", onCardMenuClick, true);
-			document.removeEventListener("click", onCardSelectClick, true);
+			document.removeEventListener("click", onCardSuppressClick, true);
 			document.removeEventListener("click", onRowClick, true);
+			document.removeEventListener("contextmenu", onCardContextMenu, true);
+			document.removeEventListener("touchstart", onCardTouchStart, options);
+			document.removeEventListener("touchmove", onCardTouchMove, options);
+			document.removeEventListener("touchend", onCardTouchEnd, options);
+			document.removeEventListener("touchcancel", onCardTouchEnd, options);
 			document.removeEventListener("touchstart", onTouchStart, options);
 			document.removeEventListener("touchmove", onTouchMove, options);
 			document.removeEventListener("touchend", onTouchEnd, options);
 			document.removeEventListener("touchcancel", onTouchEnd, options);
 			clearBridge();
 			releaseScrollFreeze();
+			cancelLongPress();
 			pending = null;
+			suppressCardClick = null;
 		};
 	}
 	var manifest$4 = {

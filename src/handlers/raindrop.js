@@ -1,8 +1,8 @@
 // raindrop.io 书签管理增强：书签卡片的操作栏只在 `.element-DxJD:hover` 下 display: grid，
 // 触屏没有悬停态，手机上等于无法管理书签；标签编辑页的删除叉同理。
-// 卡片操作栏收成卡片右上角的 `⋯` 按钮，点它派发 contextmenu 打开站点的
-// `.menu-wUeI` 右键菜单，不再平铺操作按钮；卡片点击默认切换原生选中状态（多选），
-// 点底部来源/日期信息区打开书签链接，点标题打开编辑。
+// 卡片操作栏收成卡片右下角常驻的 `⋯` 按钮，点它触发站点原生编辑按钮进入编辑，
+// 不再平铺操作按钮；点卡片任意区域走站点原生铺满整卡的 `.permalink-Wc76` 打开链接；
+// 触屏长按卡片触发原生选择框，进入站点多选选择模式。
 // 用卡片自身的伪元素做按钮、事件委托处理点击，不插 DOM 节点。
 // 侧栏收藏夹的排序/嵌套由站点自带的 react-beautiful-dnd 长按驱动，这里补
 // 长按窗口内的手指抖动容错、虚拟列表抬起后的触摸事件转发，以及拖拽时的滚动冻结。
@@ -15,27 +15,31 @@ const RBD_EXPAND = '.expand-Wpo0';
 // 抬起（DRAGGING）后 rbd 会在拖拽克隆上写 position: fixed，用来判断长按已生效
 const RBD_LIFTED = '[data-rbd-draggable-id][style*="position: fixed"]';
 
-// 卡片右上角的 ⋯ 按钮：CSS 与点击命中区域共用同一组尺寸
+// 卡片右下角的 ⋯ 按钮：CSS 与点击命中区域共用同一组尺寸
 const MENU_INSET = 8;
 const MENU_WIDTH = 36;
 const MENU_HEIGHT = 28;
 
+// 触屏长按卡片选中：按住不动超过该时长触发原生复选框；位移超过阈值视为滚动/拖动
+const LONG_PRESS_MS = 500;
+const LONG_PRESS_MOVE_PX = 8;
+
 const STYLE = `
-.element-DxJD .about-X3Q4 {
-    /* 给卡片右上角的 ⋯ 按钮留位，避免压住标题/文案 */
-    padding-inline-end: 52px;
-}
 .element-DxJD .actions-iba3 {
-    /* 不再平铺操作按钮，统一走卡片右上角 ⋯ 右键菜单 */
+    /* 不再平铺操作按钮，统一走卡片右下角 ⋯ 进编辑页 */
     display: none !important;
+}
+/* 底部详情区右侧留位，避免卡片右下角 ⋯ 压住域名/日期 */
+.element-DxJD .info-drai.info-H63s {
+    padding-inline-end: 52px;
 }
 /* ⋯ 挂在卡片自身伪元素上：卡片子节点被 React 重渲染也不会丢 */
 .element-DxJD::after {
     content: '⋯';
     position: absolute;
-    top: ${MENU_INSET}px;
     right: ${MENU_INSET}px;
-    z-index: 1;
+    bottom: ${MENU_INSET}px;
+    z-index: 2;
     display: grid;
     place-items: center;
     width: ${MENU_WIDTH}px;
@@ -44,10 +48,6 @@ const STYLE = `
     font-size: 20px;
     line-height: 1;
     cursor: pointer;
-}
-/* 选择模式自动连 ⋯ 一起让位 */
-.selectModeEnabled-RiCw .element-DxJD::after {
-    display: none !important;
 }
 
 /* 标签编辑页：删除叉同样只在 :hover 下出现，改为常显 */
@@ -69,37 +69,31 @@ function isDragLifted() {
     return Boolean(document.querySelector(RBD_LIFTED));
 }
 
-function isContextMenuOpen() {
-    return Array.from(document.querySelectorAll('.menu-wUeI')).some(
-        (menu) => getComputedStyle(menu).visibility === 'visible'
+function isCardMenuPoint(card, clientX, clientY) {
+    const rect = card.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    return !(
+        x < rect.width - MENU_INSET - MENU_WIDTH
+        || x > rect.width - MENU_INSET
+        || y < rect.height - MENU_INSET - MENU_HEIGHT
+        || y > rect.height - MENU_INSET
     );
 }
 
 function isCardMenuButtonClick(event) {
     const target = event.target;
     if (!(target instanceof Element)) return false;
-    // 伪元素点击会落到卡片本身；只有卡片右上角按钮区域内的点击才算
+    // 伪元素点击会落到卡片本身；只有卡片右下角按钮区域内的点击才算
     if (!target.matches('.element-DxJD')) return false;
-    if (target.closest('.selectModeEnabled-RiCw')) return false;
-    const rect = target.getBoundingClientRect();
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
-    return !(
-        x < rect.width - MENU_INSET - MENU_WIDTH
-        || x > rect.width - MENU_INSET
-        || y < MENU_INSET
-        || y > MENU_INSET + MENU_HEIGHT
-    );
+    return isCardMenuPoint(target, event.clientX, event.clientY);
 }
 
-function isPointInElement(event, el) {
-    if (!(el instanceof Element)) return false;
-    const rect = el.getBoundingClientRect();
-    if (!rect.width && !rect.height) return false;
-    return (
-        event.clientX >= rect.left && event.clientX <= rect.right
-        && event.clientY >= rect.top && event.clientY <= rect.bottom
-    );
+function triggerEdit(card) {
+    const edit = card.querySelector('[data-button="edit"]');
+    if (!(edit instanceof HTMLElement)) return false;
+    edit.click();
+    return true;
 }
 
 function findScrollParent(el) {
@@ -116,6 +110,14 @@ function enable() {
     const style = document.createElement('style');
     style.dataset.nsfwRd = '1';
     style.textContent = `${STYLE}
+/* 触屏长按卡片选中：关掉 iOS 长按链接预览/文字选择，避免和选中手势打架 */
+@media (hover: none), (pointer: coarse) {
+    .element-DxJD, .element-DxJD * {
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        user-select: none;
+    }
+}
 /* 长按时不要弹出文字选择/系统菜单（iOS 的 callout），拖拽由 rbd 接管 */
 ${RBD_HANDLE} {
     -webkit-touch-callout: none;
@@ -127,8 +129,9 @@ ${RBD_HANDLE} {
     let pending = null;
     let bridge = null;
     let scrollFreeze = null;
-    let menuOpenAtPress = false;
-    let suppressLinkFocus = false;
+    let longPress = null;
+    // 长按触发选中后吞掉随后的那次 click，避免同时打开书签链接
+    let suppressCardClick = null;
 
     // rbd 在指针进入容器边缘 25% 后开始加速自动滚动，手机上会越滚越快，
     // 落点很难控制，虚拟列表滚动还会回收行。触摸一开始就把列表滚动位置钉住，
@@ -262,119 +265,81 @@ ${RBD_HANDLE} {
         releaseScrollFreeze();
     };
 
-    const onMenuPress = (event) => {
-        // 站点会在按下阶段先关闭已打开的右键菜单，必须在捕获阶段记下按下瞬间的状态
-        menuOpenAtPress = isContextMenuOpen() && isCardMenuButtonClick(event);
-    };
-
     const onCardMenuClick = (event) => {
         if (!isCardMenuButtonClick(event)) return;
         const target = event.target;
+        if (!(target.querySelector('[data-button="edit"]') instanceof HTMLElement)) return;
         event.preventDefault();
         event.stopPropagation();
-        if (menuOpenAtPress) {
-            menuOpenAtPress = false;
-            // 站点通常已随按下关闭了菜单；若仍在，则补发 Escape 复用站点关闭逻辑
-            if (isContextMenuOpen()) {
-                document.dispatchEvent(new KeyboardEvent('keydown', {
-                    key: 'Escape',
-                    code: 'Escape',
-                    keyCode: 27,
-                    which: 27,
-                    bubbles: true,
-                    cancelable: true,
-                    composed: true,
-                }));
-            }
-            return;
-        }
-        // 站点把右键菜单绑在铺满卡片的覆盖链接上，必须从它派发 contextmenu 才会触发
-        const menuTarget = target.querySelector('.permalink-Wc76') ?? target;
-        menuTarget.dispatchEvent(new MouseEvent('contextmenu', {
-            bubbles: true,
-            cancelable: true,
-            composed: true,
-            view: document.defaultView,
-            clientX: event.clientX,
-            clientY: event.clientY,
-            button: 2,
-            buttons: 2,
-        }));
-        // 站点打开菜单时会同步把焦点落到覆盖链接，触发卡片 :focus-within 强调色让 ⋯ 变色；立即失焦恢复原色
-        if (menuTarget instanceof HTMLElement && document.activeElement === menuTarget) menuTarget.blur();
+        triggerEdit(target);
     };
 
-    const onCardMouseDown = (event) => {
-        suppressLinkFocus = false;
-        if (event.defaultPrevented || isCardMenuButtonClick(event)) return;
+    // 长按触发选中后浏览器仍会派发一次 click，捕获阶段吞掉，避免同时打开书签链接
+    const onCardSuppressClick = (event) => {
+        if (!suppressCardClick) return;
+        const active = performance.now() <= suppressCardClick.until
+            && event.target instanceof Element
+            && event.target.closest('.element-DxJD') !== null;
+        suppressCardClick = null;
+        if (!active) return;
+        event.preventDefault();
+        event.stopPropagation();
+    };
+
+    const cancelLongPress = () => {
+        if (!longPress) return;
+        clearTimeout(longPress.timer);
+        longPress = null;
+    };
+
+    const onCardTouchStart = (event) => {
+        cancelLongPress();
+        // 上一次长按没有派生 click 时残留的抑制标记，在新触摸开始时清掉
+        suppressCardClick = null;
+        if (event.touches.length !== 1) return;
         const target = event.target;
         if (!(target instanceof Element)) return;
-        // 原生选择框、站点操作按钮保持自己的按下行为
-        if (target.closest('.select-BIuO, .actions-iba3')) return;
         const card = target.closest('.element-DxJD');
         if (!card) return;
-        // 底部信息区和标签区是站点官方入口，保留原生按下/聚焦行为
-        if (
-            isPointInElement(event, card.querySelector('.info-drai.info-H63s'))
-            || isPointInElement(event, card.querySelector('.description-G1ZJ .tags-J0JZ'))
-        ) return;
-        // 不能用 preventDefault 阻止聚焦，否则原生拖拽也会失效；只在随后 focusin 时立即失焦
-        suppressLinkFocus = true;
-    };
-
-    const onCardLinkFocus = (event) => {
-        if (!suppressLinkFocus) return;
-        const target = event.target;
-        if (!(target instanceof HTMLElement) || !target.matches('.permalink-Wc76')) return;
-        // 覆盖链接聚焦会触发卡片 :focus-within 强调色闪烁，同步失焦不产生绘制且不拦原生拖拽
-        target.blur();
-        suppressLinkFocus = false;
-    };
-
-    const onCardMouseUp = () => {
-        suppressLinkFocus = false;
-    };
-
-    const onCardSelectClick = (event) => {
-        if (event.defaultPrevented || isCardMenuButtonClick(event)) return;
-        const target = event.target;
-        if (!(target instanceof Element)) return;
-        // 原生选择框/标签自己会切换选中，交给站点处理
-        if (target.closest('.select-BIuO')) return;
-        // 站点操作按钮自身的点击（如标题触发的编辑按钮）不当作卡片选择
-        if (target.closest('.actions-iba3')) return;
-        const card = target.closest('.element-DxJD');
-        if (!card) return;
-        const info = card.querySelector('.info-drai.info-H63s');
-        if (isPointInElement(event, info)) {
-            // 链接区域：覆盖链接本身就是目标时直接放行，走站点原生打开行为
-            if (target.closest('.permalink-Wc76')) return;
-            const link = card.querySelector('.permalink-Wc76');
-            if (link instanceof HTMLAnchorElement) {
-                event.preventDefault();
-                event.stopPropagation();
-                window.location.assign(link.href);
-            }
-            return;
-        }
-        // 标签区保留站点官方点击逻辑，不拦截也不切换选中
-        if (isPointInElement(event, card.querySelector('.description-G1ZJ .tags-J0JZ'))) return;
-        const title = card.querySelector('.title-yyxF');
-        if (isPointInElement(event, title)) {
-            const edit = card.querySelector('[data-button="edit"]');
-            if (!(edit instanceof HTMLElement)) return;
-            event.preventDefault();
-            event.stopPropagation();
-            // 触发站点原生编辑入口，走站内编辑逻辑而不是卡片链接跳转
-            edit.click();
-            return;
-        }
+        // 原生选择框、标签区、操作栏、表单控件和 ⋯ 按钮不参与长按选中
+        if (target.closest('.select-BIuO, .actions-iba3, .description-G1ZJ .tags-J0JZ, button, input, textarea, select, [contenteditable], [role="button"]')) return;
+        const touch = event.touches[0];
+        if (isCardMenuPoint(card, touch.clientX, touch.clientY)) return;
         const checkbox = card.querySelector('.select-BIuO input[type="checkbox"]');
         if (!(checkbox instanceof HTMLInputElement)) return;
+        const timer = setTimeout(() => {
+            longPress = null;
+            if (!card.isConnected || !checkbox.isConnected) return;
+            // 触发站点原生复选框：切换选中并进入 .selectModeEnabled 选择模式
+            checkbox.click();
+            suppressCardClick = { card, until: performance.now() + 1000 };
+        }, LONG_PRESS_MS);
+        longPress = { x: touch.clientX, y: touch.clientY, timer };
+    };
+
+    const onCardTouchMove = (event) => {
+        if (!longPress) return;
+        if (event.touches.length !== 1) {
+            cancelLongPress();
+            return;
+        }
+        const touch = event.touches[0];
+        if (Math.hypot(touch.clientX - longPress.x, touch.clientY - longPress.y) > LONG_PRESS_MOVE_PX) {
+            cancelLongPress();
+        }
+    };
+
+    const onCardTouchEnd = () => {
+        cancelLongPress();
+    };
+
+    // 长按触发选中时压住系统菜单（安卓长按链接预览/文本选择）
+    const onCardContextMenu = (event) => {
+        if (!longPress && !suppressCardClick) return;
+        const target = event.target;
+        if (!(target instanceof Element) || !target.closest('.element-DxJD')) return;
         event.preventDefault();
         event.stopPropagation();
-        // 触发站点原生复选框，复用多选状态与选择模式样式，不再走卡片链接跳转
-        checkbox.click();
     };
 
     const onRowClick = (event) => {
@@ -429,14 +394,14 @@ ${RBD_HANDLE} {
     };
 
     const options = { capture: true, passive: true };
-    const pressEvent = 'PointerEvent' in window ? 'pointerdown' : 'mousedown';
-    document.addEventListener(pressEvent, onMenuPress, true);
-    document.addEventListener('mousedown', onCardMouseDown, true);
-    document.addEventListener('focusin', onCardLinkFocus, true);
-    document.addEventListener('mouseup', onCardMouseUp, true);
     document.addEventListener('click', onCardMenuClick, true);
-    document.addEventListener('click', onCardSelectClick, true);
+    document.addEventListener('click', onCardSuppressClick, true);
     document.addEventListener('click', onRowClick, true);
+    document.addEventListener('contextmenu', onCardContextMenu, true);
+    document.addEventListener('touchstart', onCardTouchStart, options);
+    document.addEventListener('touchmove', onCardTouchMove, options);
+    document.addEventListener('touchend', onCardTouchEnd, options);
+    document.addEventListener('touchcancel', onCardTouchEnd, options);
     document.addEventListener('touchstart', onTouchStart, options);
     document.addEventListener('touchmove', onTouchMove, options);
     document.addEventListener('touchend', onTouchEnd, options);
@@ -444,20 +409,23 @@ ${RBD_HANDLE} {
 
     return () => {
         style.remove();
-        document.removeEventListener(pressEvent, onMenuPress, true);
-        document.removeEventListener('mousedown', onCardMouseDown, true);
-        document.removeEventListener('focusin', onCardLinkFocus, true);
-        document.removeEventListener('mouseup', onCardMouseUp, true);
         document.removeEventListener('click', onCardMenuClick, true);
-        document.removeEventListener('click', onCardSelectClick, true);
+        document.removeEventListener('click', onCardSuppressClick, true);
         document.removeEventListener('click', onRowClick, true);
+        document.removeEventListener('contextmenu', onCardContextMenu, true);
+        document.removeEventListener('touchstart', onCardTouchStart, options);
+        document.removeEventListener('touchmove', onCardTouchMove, options);
+        document.removeEventListener('touchend', onCardTouchEnd, options);
+        document.removeEventListener('touchcancel', onCardTouchEnd, options);
         document.removeEventListener('touchstart', onTouchStart, options);
         document.removeEventListener('touchmove', onTouchMove, options);
         document.removeEventListener('touchend', onTouchEnd, options);
         document.removeEventListener('touchcancel', onTouchEnd, options);
         clearBridge();
         releaseScrollFreeze();
+        cancelLongPress();
         pending = null;
+        suppressCardClick = null;
     };
 }
 

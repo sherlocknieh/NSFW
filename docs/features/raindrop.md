@@ -27,63 +27,66 @@ audience: [developer, agent]
 
 要维持住就得给每张卡挂 `MutationObserver` + `requestAnimationFrame` 反复补插，既有闪烁也和虚拟列表回收赛跑。所以放弃插入，改成只动样式。
 
-## 做法：操作收成卡片右上角 ⋯，点击弹出站点右键菜单
+## 做法：操作收成卡片右下角常驻 ⋯，点击进入编辑
 
-卡片不再平铺书签操作按钮：整个 `.actions-iba3` 隐藏，`⋯` 由卡片自身 `article.element-DxJD::after` 伪元素生成，固定在卡片右上角（`top/right: 8px`，36×28），不再按文字块 `.about-X3Q4` 的几何位置计算。点 `⋯` 向卡片内的 `.permalink-Wc76` 覆盖链接派发 `contextmenu`，弹出站点自己的 `.menu-wUeI` 右键菜单，复用完整书签操作。
+卡片不再平铺书签操作按钮：整个 `.actions-iba3` 隐藏，`⋯` 由卡片自身 `article.element-DxJD::after` 伪元素生成，常驻在卡片右下角（`right/bottom: 8px`，36×28），不再按文字块 `.about-X3Q4` 的几何位置计算。点 `⋯` 调用卡片内原生 `[data-button="edit"]` 进入编辑。
 
-- 伪元素挂在稳定的卡片容器上，不往 React 管理的 `.about-X3Q4` / `.actions-iba3` 里插节点，也不依赖 `ResizeObserver` / `MutationObserver`；卡片子节点重渲染不会让按钮消失或失位。
-- `⋯` 点击事件目标是卡片 `article.element-DxJD` 本身。脚本在 `document` 捕获阶段委托：先按卡片内坐标确认点击落在右上角 36×28 按钮区域，再阻止冒泡到卡片铺满整行的 `.permalink-Wc76`，并向该覆盖链接派发带点击位置的 `contextmenu` 事件，让站点弹出自己的 `.menu-wUeI` 右键菜单，避免整页跳转丢状态。站点把右键处理绑在覆盖链接上，向卡片本身派发不会触发；菜单位置来自卡片 `mousedown` 的坐标，真实点击已先触发过 `mousedown`。
-- 菜单已打开时再次点击 `⋯` 关闭菜单：站点会在按下阶段先关掉已打开菜单，所以脚本在 `pointerdown` 捕获阶段（旧环境退回 `mousedown`）记录按下瞬间菜单是否可见，`click` 时据此不再重新派发 `contextmenu`；若按下后菜单仍可见则补发 `Escape`。
-- 站点打开菜单时会同步把焦点落到 `.permalink-Wc76`，触发卡片 `:focus-within` 强调色导致 `⋯` 变色；脚本在派发后立即让该链接失焦，菜单保持打开，按钮与卡片保持原色。
-- `.about-X3Q4` 右侧留出 `52px`（`padding-inline-end`），避免列表视图里 `⋯` 压住标题/文案。
-- 原生操作按钮节点仍留在 DOM 里，但操作栏整体被 `display: none !important` 隐藏；脚本只派发 `contextmenu` 事件，不写死按钮清单，也不改站点菜单自身的逻辑。
-- `z-index: 1` 保证 `⋯` 压在铺满卡片的 `.permalink-Wc76` 之上；选择模式用 `.selectModeEnabled-RiCw .element-DxJD::after { display: none !important }` 让 `⋯` 一起让位。
+- 伪元素挂在稳定的卡片容器上，不往 React 管理的 `.about-X3Q4` / `.actions-iba3` 里插节点，按钮位置本身不依赖 `ResizeObserver` / `MutationObserver`；卡片子节点重渲染不会让按钮消失或失位。
+- `⋯` 点击事件目标是卡片 `article.element-DxJD` 本身。脚本在 `document` 捕获阶段委托：先按卡片内坐标确认点击落在右下角 36×28 按钮区域，再阻止冒泡到覆盖链接 `.permalink-Wc76`，并调用卡片内原生 `[data-button="edit"]` 的 `click()`，走站点自己的编辑入口逻辑，避免整页跳转丢状态。
+- 底部详情区 `.info-drai.info-H63s` 右侧留出 `52px`（`padding-inline-end`），避免 `⋯` 压住域名/日期。
+- 原生操作按钮节点仍留在 DOM 里，但操作栏整体被 `display: none !important` 隐藏；脚本只触发原生编辑按钮，不改站点编辑按钮自身的点击逻辑。
+- `z-index: 2` 保证 `⋯` 压在整卡覆盖链接 `.permalink-Wc76` 之上；选择模式不隐藏 `⋯`，它常驻可点。
 - 编辑页把 `.close-kBsL` 常显、`.icon-IS5D` 隐藏，标签删除叉直接可见。
 
-## 卡片点击分区域处理
+## 卡片点击与长按选中
 
-单击卡片不再统一走 `.permalink-Wc76` 跳转，按区域分别处理：
+卡片点击完全交回站点原生行为：
 
-- 点击底部来源/日期信息区 `.info-drai.info-H63s`：放行 `.permalink-Wc76` 覆盖链接的原生点击，打开书签链接。
-- 点击描述下的标签区 `.description-G1ZJ .tags-J0JZ`：不拦截、不切换选中，放行站点官方标签链接操作。
-- 点击标题 `.title-yyxF`：阻止默认跳转并调用卡片内原生 `[data-button="edit"]` 点击，打开编辑。
-- 点击卡片其余区域：切换该卡片选中状态，可连续点击多张卡片多选。在捕获阶段阻止默认跳转，再对卡片内原生选择复选框 `.select-BIuO input[type="checkbox"]` 调用 `click()`，复用站点自己的选中类 `.checked-JJLX` 与选择模式 `.selectModeEnabled-RiCw`。
-- 原生选择框/标签 `.select-BIuO` 的点击不拦截，交给站点自己切换，避免重复触发。
-- `⋯` 按钮区域照旧弹出右键菜单，不改变选中状态；进入选择模式后站点与脚本样式一起隐藏 `⋯`。
-- 覆盖链接占满整张卡片，信息/标题/按钮区域都按点击坐标与元素矩形判断，不依赖事件目标。
-- 选中与标题区域不在 `mousedown` 上 `preventDefault()`（否则卡片原生拖拽失效）：脚本记录按下区域，在覆盖链接 `focusin` 时同步失焦，避免触发卡片 `:focus-within` 强调色闪烁，`mouseup` 清理状态；底部信息区保留链接原生聚焦行为。
+- 单击卡片任意区域（`.permalink-Wc76` 铺满整卡）：走站点原生覆盖链接，直接打开书签链接；脚本不拦截、不改覆盖链接的尺寸与样式。
+- 触屏长按卡片约 500ms（位移 ≤ 8px）：对卡片内原生选择复选框 `.select-BIuO input[type="checkbox"]` 调用 `click()`，切换选中并进入站点自己的 `.selectModeEnabled-RiCw` 选择模式，可继续长按其他卡片多选。
+- 长按起点落在 `⋯` 按钮区域、原生选择框 `.select-BIuO`、标签区 `.description-G1ZJ .tags-J0JZ`、操作栏或表单控件上时不触发长按选中。
+- 长按期间手指移动超过 8px 视为滚动/拖动，取消计时；多指触摸、`touchend`、`touchcancel` 也会取消。
+- 长按触发选中后，随后的那次 `click` 在捕获阶段被吞掉，避免同时打开书签链接；`contextmenu` 在长按期间被阻止，压住安卓长按链接预览/文本选择。
+- 触屏媒体查询下给卡片关掉 `-webkit-touch-callout` 与 `user-select`，避免 iOS 长按弹出系统菜单或选中文本，干扰选中手势。
 
 ## 卡片 DOM 树
 
 站点 class 是构建产物；节点显隐/额外分支会随视图和卡片设置变化，下面是当前版本的关键层级与职责：
 
 ```text
-div.item-K3tx[style="grid-row-end: span N"]      网格/列表外层，控制跨行
-└─ article.element-DxJD[role="listitem"][data-id][draggable="true"]
-   │  状态类：.checked-JJLX 选中、.selectModeEnabled-RiCw 选择模式
-   │  脚本伪元素：::after 为卡片右上角 ⋯ 按钮
-   ├─ picture.wrap-Qx8h.masonry-svdT[role="img"]
-   │  └─ img.image-LAVC                          缩略图
-   ├─ div.about-X3Q4
-   │  ├─ div.title-yyxF                         标题：点击打开编辑
-   │  ├─ div.description-G1ZJ
-   │  │  ├─ div.excerpt-ddEH                    摘要（随站点设置可能隐藏）
-   │  │  └─ div.tags-J0JZ > a                  标签链接：点击放行官方操作（随设置可能隐藏）
-   │  └─ div.info-drai.info-H63s                底部信息区：点击打开链接
-   │     ├─ section[data-inline="true"] > span.icon-VKRw > svg > use
-   │     ├─ section                             域名
-   │     └─ section                             日期
-   ├─ div.actions-wrq5.actions-iba3             原生操作栏：脚本整体隐藏
-   │  └─ a/div.button-dQdc[data-button="..."]
-   │     // current_tab / new_tab / preview / web / copy / ask / important / tags / edit / remove
-   ├─ label.select-BIuO[title="选择"]
-   │  └─ input[type="checkbox"][readonly]       原生选择框：点击切换选中
-   └─ a.permalink-Wc76.superLink-lGgz[href]     铺满整卡的覆盖链接：按点击区域分流
+div.masonry-Z6Qr.hide-*.button-*              列表容器：hide-excerpt / hide-highlights / hide-note /
+                                              hide-tags / hide-title / hide-info 控制区块显隐；
+                                              button-new_tab / button-edit / button-select /
+                                              button-remove 等控制悬停操作
+└─ div.item-K3tx[style="grid-row-end: span N"] 网格/列表外层，控制跨行
+   └─ article.element-DxJD[role="listitem"][data-id][draggable="true"]
+      │  状态类：.checked-JJLX 选中、.selectModeEnabled-RiCw 选择模式
+      │  布局类：masonry-hCrE（瀑布流）/ grid-fBOX（网格）
+      │  脚本伪元素：::after 为卡片右下角 ⋯ 按钮
+      ├─ picture.wrap-Qx8h.masonry-svdT[role="img"]
+      │  └─ img.image-LAVC                     缩略图
+      ├─ div.about-X3Q4
+      │  ├─ div.title-yyxF                     标题
+      │  ├─ div.description-G1ZJ               描述区
+      │  │  ├─ div.note-hi1A                   备注（可含 p；随设置可能隐藏）
+      │  │  ├─ div.excerpt-ddEH                摘要（随设置可能隐藏）
+      │  │  ├─ div.highlights-EOy7             高亮（随设置可能隐藏）
+      │  │  └─ div.tags-J0JZ > a               标签链接：站点官方链接（随设置可能隐藏）
+      │  └─ div.info-drai.info-H63s            底部详情区：右侧留 52px
+      │     ├─ section[data-inline="true"] > span.icon-VKRw > svg > use
+      │     ├─ section                          域名
+      │     └─ section                          日期
+      ├─ div.actions-wrq5.actions-iba3         原生操作栏：脚本整体隐藏
+      │  └─ a/div.button-dQdc[data-button="..."]
+      │     // current_tab / new_tab / preview / web / copy / ask / important / tags / edit / remove
+      ├─ label.select-BIuO[title="选择"]
+      │  └─ input[type="checkbox"][readonly]   原生选择框：长按卡片时脚本触发它切换选中
+      └─ a.permalink-Wc76.superLink-lGgz[href] 站点覆盖链接：铺满整卡，原样保留用于打开书签链接
 ```
 
+- `.masonry-Z6Qr` 的 `hide-*` 类通过 `display: none` 隐藏对应区块：`hide-excerpt` → `.excerpt-ddEH`、`hide-highlights` → `.highlights-EOy7`、`hide-note` → `.note-hi1A`、`hide-tags` → `.tags-J0JZ`、`hide-title` → `.title-yyxF`、`hide-info` → `.info-H63s`；`button-*` 类控制悬停时显示的操作按钮。
 - `.about-X3Q4` 内节点的重渲染会重建整块内容，所以 `⋯` 不插在这里，只挂在 `article` 的伪元素上。
-- `.permalink-Wc76` 覆盖整张卡片；点击坐标先按 `.title-yyxF` / `.info-drai.info-H63s` / `⋯` 按钮区域判断，其余区域切换 `.select-BIuO input` 选中。
-- `⋯` 的 `contextmenu` 绑定在 `.permalink-Wc76`，右键菜单本身渲染在 `.menu-wUeI`。
+- `.permalink-Wc76` 保持站点原生铺满整卡，脚本不改它的尺寸与样式，单击卡片直接由它打开书签链接；只有卡片右下角 `⋯` 区域被捕获阶段拦截并走 `[data-button="edit"]`。
 
 ## 选择器契约
 
@@ -91,17 +94,17 @@ div.item-K3tx[style="grid-row-end: span N"]      网格/列表外层，控制跨
 
 | 契约 | 用途 |
 | --- | --- |
-| `article.element-DxJD` | 书签卡片/列表行（`grid` 或 `flex` 两种布局）；`::after` 是卡片右上角 `⋯` 的挂载点 |
+| `article.element-DxJD` | 书签卡片/列表行（`grid` 或 `flex` 两种布局）；`::after` 是卡片右下角 `⋯` 的挂载点 |
 | `.actions-iba3` | 操作栏容器；整体隐藏 |
-| `.menu-wUeI` | 站点右键菜单容器；点击 `⋯` 派发 `contextmenu` 后弹出，脚本按可见性判断开关并用 `Escape` 关闭 |
-| `.permalink-Wc76` | 书签卡片铺满整行的覆盖链接；站点右键菜单的 `contextmenu` 绑定目标，脚本向它派发事件 |
-| `.about-X3Q4` | 文字块，右侧留 52px 避免被 `⋯` 压住 |
-| `.title-yyxF` | 卡片标题；点击打开编辑 |
-| `.info-drai.info-H63s` | 卡片底部来源/日期信息区；点击打开书签链接 |
-| `.description-G1ZJ .tags-J0JZ` | 描述下的标签区；点击放行站点官方标签操作 |
-| `[data-button="edit"]` | 站点原生编辑入口；标题点击时脚本触发它 |
-| `.selectModeEnabled-RiCw` | 选择模式标记，隐藏卡片 `::after` 的 `⋯` |
-| `.select-BIuO input[type="checkbox"]` | 卡片原生选择复选框；点击卡片时脚本触发它切换选中 |
+| `.permalink-Wc76` | 书签卡片覆盖链接；保持站点原样铺满整卡，负责单击打开书签链接 |
+| `.about-X3Q4` | 文字块容器 |
+| `.title-yyxF` | 卡片标题 |
+| `.description-G1ZJ` | 描述区（备注/摘要/高亮） |
+| `.info-drai.info-H63s` | 卡片底部详情区；右侧留 52px 避免被 `⋯` 压住 |
+| `.description-G1ZJ .tags-J0JZ` | 描述下的标签区；长按不触发选中，点击走站点官方标签操作 |
+| `[data-button="edit"]` | 站点原生编辑入口；点 `⋯` 时脚本触发它 |
+| `.selectModeEnabled-RiCw` | 选择模式标记；脚本不隐藏 `⋯` |
+| `.select-BIuO input[type="checkbox"]` | 卡片原生选择复选框；触屏长按卡片时脚本触发它切换选中 |
 | `.checked-JJLX` | 卡片选中状态类 |
 | `.token-IUgz` / `.close-kBsL` / `.icon-IS5D` | 标签块及其删除叉 |
 | `[data-rbd-drag-handle-draggable-id]` | 侧栏收藏夹行（rbd 拖拽把手），长按拖拽只认它 |
@@ -161,11 +164,11 @@ rbd 在指针进入滚动容器边缘 25% 后会自动滚动，并且会随时�
 
 ## 已知取舍
 
-- 卡片上只保留右上角 `⋯` 一个入口，操作统一从站点右键菜单里选择，不再直接平铺在卡片上。
-- 点击卡片其余区域改为选中，不再直接打开书签链接；打开链接走底部信息区，编辑走标题，其余操作走 `⋯` 菜单。
-- 依赖站点仍把右键菜单绑定在卡片的 `contextmenu` 事件上；站点若改事件入口或菜单容器，`⋯` 会打不开菜单，需要同步核对。
-- `⋯` 固定在卡片右上角（8px 内边距），卡片/瀑布流视图会覆盖在图片右上角；点击命中区域与按钮的 36×28 尺寸和 8px 边距绑定。
-- `.about-X3Q4` 右侧固定留 52px，极窄卡片下标题可用宽度会相应减少。
+- 卡片上只保留右下角 `⋯` 一个操作入口，点击直接进入编辑，不再平铺操作按钮。
+- 单击卡片任何区域都打开书签链接；选中只能靠触屏长按卡片（或左上角原生选择框），桌面端仍是点原生选择框。
+- 依赖站点操作栏里仍渲染 `[data-button="edit"]`；站点若改按钮名或结构，`⋯` 点击会失效，需要同步选择器。
+- `⋯` 固定在卡片右下角（8px 内边距），点击命中区域与按钮的 36×28 尺寸和 8px 边距绑定；列表/卡片视图下会盖住底部详情区右侧，已给 `.info-drai.info-H63s` 右侧留 52px。
+- 长按选定 500ms 阈值和 8px 位移容差；长按期间会阻止 `contextmenu` 并关闭卡片文字选择，卡片内不能长按选文本。
 - 站点自己的悬停态在触屏上仍可能「粘住」一次，脚本不干预。
 - 抖动容错依赖 rbd 抬起后克隆带 `position: fixed` 这一实现；rbd 若改成纯 `transform` 克隆，会退回到 250ms 超时放行，拖拽仍能开始，只是等待窗口内的容错变短。
 
@@ -177,14 +180,15 @@ rbd 在指针进入滚动容器边缘 25% 后会自动滚动，并且会随时�
 
 打开 https://app.raindrop.io/my/-1 （任意屏幕宽度都生效）。注意 raindrop 的 CSP 会拦掉调试 loader 的 `eval`，看不到效果时按 `docs/known-issues.md` 的「调试版刷新后没有新改动」改用 TM 本地文件跟踪。
 
-1. 列表、卡片、瀑布流三种视图下，卡片上不再平铺 新标签页 / 编辑 / 删除；`⋯` 按钮固定在卡片右上角，卡片子节点刷新后仍在原位，不压住标题/文案。
-2. 点 `⋯` 在卡片上弹出站点右键菜单 `.menu-wUeI`，按钮与卡片保持原色不变色，菜单内的操作可正常执行，不整页刷新；菜单打开时再次点 `⋯` 关闭菜单；点 `⋯` 不改变卡片选中状态。
-3. 点卡片非 `⋯`、非底部信息区、非标题区域：卡片切换选中且 URL 不变、不出现全屏或强调色闪烁；可连续多选；再次点击取消选中；进入选择模式后 `⋯` 随操作栏一起消失；点左上角原生选择框只切换一次；卡片原生拖拽仍可用。
-4. 点卡片底部 `.info-drai.info-H63s` 信息区：打开书签链接；点标题 `.title-yyxF`：打开站点编辑入口；点 `.description-G1ZJ .tags-J0JZ` 标签：执行站点官方标签操作且不切换选中。
-5. 标签编辑页的标签块带 ✕。
-6. 窗口拉宽到 768px 以上：`style[data-nsfw-rd]` 仍在，卡片继续显示 `⋯` 且操作栏保持隐藏。
-7. 安卓 UA / 真机：手指按在收藏夹行中间（覆盖层上）长按约 0.2s 后出现拖拽克隆，按住时手指抖动 3–5px 不会取消；拖到另一行可排序或嵌套。必须用真实触摸验证，DevTools 里对内部节点派发合成事件会绕过覆盖层，测不出问题。
-8. 快速上下滑动侧栏仍正常滚动，不会误触拖拽。
-9. 点行尾 `⋯` 仍打开菜单，不进入拖拽。
-10. 长按拖到侧栏顶部/底部边缘：列表不再自己滚动，落点稳定；先滚动到目标附近再拖可以跨屏排序。
-11. 选中一个有子收藏夹的收藏夹，再次点它的图标/标题区域：展开/收起，URL 不变；点未选中的行仍然导航；点 `⋯` 仍打开菜单；没有子收藏夹的选中行仍然导航。
+1. 列表、卡片、瀑布流三种视图下，卡片上不再平铺 新标签页 / 编辑 / 删除；`⋯` 按钮常驻卡片右下角，卡片子节点刷新后仍在原位，不压住底部详情区内容。
+2. 点 `⋯` 直接进入站点编辑（与点原生编辑按钮一致，不整页刷新），不改变卡片选中状态；进入选择模式后 `⋯` 仍在。
+3. 单击卡片任意区域（含描述区、底部详情区、标题）：直接打开书签链接，不切换选中；点 `.description-G1ZJ .tags-J0JZ` 标签仍执行站点官方标签操作。
+4. 触屏（真机或 DevTools 触摸模拟）长按卡片 500ms 不动：卡片切换选中并进入站点选择模式；继续长按其他卡片可多选；长按后松手不会同时打开链接或弹出系统菜单；长按期间手指移动超过 8px 不会触发选中，可正常滚动。
+5. 长按起点在 `⋯`、左上角选择框、标签区或表单控件上不触发选中。
+6. 标签编辑页的标签块带 ✕。
+7. 窗口拉宽到 768px 以上：`style[data-nsfw-rd]` 仍在，卡片继续显示右下角 `⋯` 且操作栏保持隐藏。
+8. 安卓 UA / 真机：手指按在收藏夹行中间（覆盖层上）长按约 0.2s 后出现拖拽克隆，按住时手指抖动 3–5px 不会取消；拖到另一行可排序或嵌套。必须用真实触摸验证，DevTools 里对内部节点派发合成事件会绕过覆盖层，测不出问题。
+9. 快速上下滑动侧栏仍正常滚动，不会误触拖拽。
+10. 点行尾 `⋯` 仍打开菜单，不进入拖拽。
+11. 长按拖到侧栏顶部/底部边缘：列表不再自己滚动，落点稳定；先滚动到目标附近再拖可以跨屏排序。
+12. 选中一个有子收藏夹的收藏夹，再次点它的图标/标题区域：展开/收起，URL 不变；点未选中的行仍然导航；点 `⋯` 仍打开菜单；没有子收藏夹的选中行仍然导航。
