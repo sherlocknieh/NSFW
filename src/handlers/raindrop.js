@@ -20,9 +20,11 @@ const MENU_INSET = 8;
 const MENU_WIDTH = 36;
 const MENU_HEIGHT = 28;
 
-// 触屏长按卡片选中：按住不动超过该时长触发原生复选框；位移超过阈值视为滚动/拖动
+// 触屏长按卡片选中：按住不动超过该时长触发原生复选框；位移超过阈值视为滚动/拖动。
+// 位移容差与 search-engines-jumper 的长按容差（10px）一致：两者同时监听长按，
+// 超过该值一起取消，避免只弹出它的跳转条而没选中。
 const LONG_PRESS_MS = 500;
-const LONG_PRESS_MOVE_PX = 8;
+const LONG_PRESS_MOVE_PX = 10;
 
 const STYLE = `
 .element-DxJD .actions-iba3 {
