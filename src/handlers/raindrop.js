@@ -20,7 +20,7 @@ const MENU_INSET = 8;
 const MENU_WIDTH = 36;
 const MENU_HEIGHT = 28;
 
-// 触屏长按卡片选中：按住不动超过该时长触发原生复选框；位移超过阈值视为滚动/拖动。
+// 长按卡片选中（触屏与鼠标左键共用）：按住不动超过该时长触发原生复选框；位移超过阈值视为滚动/拖动。
 // 位移容差与 search-engines-jumper 的长按容差（10px）一致：两者同时监听长按，
 // 超过该值一起取消，避免只弹出它的跳转条而没选中。
 const LONG_PRESS_MS = 500;
@@ -294,19 +294,13 @@ ${RBD_HANDLE} {
         longPress = null;
     };
 
-    const onCardTouchStart = (event) => {
-        cancelLongPress();
-        // 上一次长按没有派生 click 时残留的抑制标记，在新触摸开始时清掉
-        suppressCardClick = null;
-        if (event.touches.length !== 1) return;
-        const target = event.target;
+    const beginCardLongPress = (target, clientX, clientY) => {
         if (!(target instanceof Element)) return;
         const card = target.closest('.element-DxJD');
         if (!card) return;
         // 原生选择框、标签区、操作栏、表单控件和 ⋯ 按钮不参与长按选中
         if (target.closest('.select-BIuO, .actions-iba3, .description-G1ZJ .tags-J0JZ, button, input, textarea, select, [contenteditable], [role="button"]')) return;
-        const touch = event.touches[0];
-        if (isCardMenuPoint(card, touch.clientX, touch.clientY)) return;
+        if (isCardMenuPoint(card, clientX, clientY)) return;
         const checkbox = card.querySelector('.select-BIuO input[type="checkbox"]');
         if (!(checkbox instanceof HTMLInputElement)) return;
         const timer = setTimeout(() => {
@@ -316,7 +310,16 @@ ${RBD_HANDLE} {
             checkbox.click();
             suppressCardClick = { card, until: performance.now() + 1000 };
         }, LONG_PRESS_MS);
-        longPress = { x: touch.clientX, y: touch.clientY, timer };
+        longPress = { x: clientX, y: clientY, timer };
+    };
+
+    const onCardTouchStart = (event) => {
+        cancelLongPress();
+        // 上一次长按没有派生 click 时残留的抑制标记，在新触摸开始时清掉
+        suppressCardClick = null;
+        if (event.touches.length !== 1) return;
+        const touch = event.touches[0];
+        beginCardLongPress(event.target, touch.clientX, touch.clientY);
     };
 
     const onCardTouchMove = (event) => {
@@ -332,6 +335,35 @@ ${RBD_HANDLE} {
     };
 
     const onCardTouchEnd = () => {
+        cancelLongPress();
+    };
+
+    // 桌面鼠标左键长按卡片与触屏长按同义；触控产生的 pointerdown 交给上面的 touch 逻辑
+    const onCardPointerDown = (event) => {
+        if (event.pointerType !== 'mouse') return;
+        suppressCardClick = null;
+        if (event.button !== 0 || !event.isPrimary) return;
+        cancelLongPress();
+        beginCardLongPress(event.target, event.clientX, event.clientY);
+    };
+
+    const onCardPointerMove = (event) => {
+        if (event.pointerType !== 'mouse' || !longPress) return;
+        if (Math.hypot(event.clientX - longPress.x, event.clientY - longPress.y) > LONG_PRESS_MOVE_PX) {
+            cancelLongPress();
+        }
+    };
+
+    const onCardPointerEnd = (event) => {
+        if (event.pointerType !== 'mouse') return;
+        cancelLongPress();
+    };
+
+    const onCardDragStart = () => {
+        cancelLongPress();
+    };
+
+    const onCardWindowBlur = () => {
         cancelLongPress();
     };
 
@@ -404,6 +436,12 @@ ${RBD_HANDLE} {
     document.addEventListener('touchmove', onCardTouchMove, options);
     document.addEventListener('touchend', onCardTouchEnd, options);
     document.addEventListener('touchcancel', onCardTouchEnd, options);
+    document.addEventListener('pointerdown', onCardPointerDown, options);
+    document.addEventListener('pointermove', onCardPointerMove, options);
+    document.addEventListener('pointerup', onCardPointerEnd, options);
+    document.addEventListener('pointercancel', onCardPointerEnd, options);
+    document.addEventListener('dragstart', onCardDragStart, true);
+    window.addEventListener('blur', onCardWindowBlur);
     document.addEventListener('touchstart', onTouchStart, options);
     document.addEventListener('touchmove', onTouchMove, options);
     document.addEventListener('touchend', onTouchEnd, options);
@@ -419,6 +457,12 @@ ${RBD_HANDLE} {
         document.removeEventListener('touchmove', onCardTouchMove, options);
         document.removeEventListener('touchend', onCardTouchEnd, options);
         document.removeEventListener('touchcancel', onCardTouchEnd, options);
+        document.removeEventListener('pointerdown', onCardPointerDown, options);
+        document.removeEventListener('pointermove', onCardPointerMove, options);
+        document.removeEventListener('pointerup', onCardPointerEnd, options);
+        document.removeEventListener('pointercancel', onCardPointerEnd, options);
+        document.removeEventListener('dragstart', onCardDragStart, true);
+        window.removeEventListener('blur', onCardWindowBlur);
         document.removeEventListener('touchstart', onTouchStart, options);
         document.removeEventListener('touchmove', onTouchMove, options);
         document.removeEventListener('touchend', onTouchEnd, options);

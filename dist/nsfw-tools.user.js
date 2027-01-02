@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NSFW Tools
 // @namespace    https://github.com/sherlocknieh/
-// @version      2027.01.02.2240
+// @version      2027.01.02.2306
 // @description  为各类网站修补浏览体验的油猴脚本集
 // @icon         data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAMAAAD04JH5AAAAM1BMVEX//////////v730NDyrq7tkZHoc3PiTk7gPj7cJibQ0NCurq6Kiop0dHQuLi4CAgJSUlLIUvwUAAAAAXRSTlMAQObYZgAABNtJREFUeNrtW+uStCoMXIiA6218/6f9SsWRBKJRUU6d2vzaHZ3pJmnCLfz8/NmfXTRF7GVsHRu8w0IpmMCgMta6r1lrKpge6GdJzC2HyjpX/8ZWO1vBgxwmdKhMEjsgYSYSD3CYPA/W/QrM2WpSRF54rcGI0D0HM7mhGHxmCgo0mPoc/CwHA1kCoc63PvTCXQZK6+oi/EyhuhkHpcFeh5/M3nHCzebfdoLS2hzozNv+W+YiA6WBb75zc/ZfrTLW7bx8KQyKdb+zZhl4yGgIhsuUrjrPQOkq6dl6GXAYg8qmv3WagUqHf85v+5bOGrU5xyCNPwlaYsnYnWKQxJfCcxROMEjhOyOHnywRCDEDpavoy/Yw9pEW4hQqVGJC//XJ5jNxkPWFRP5xp5vvnZD4oWMGWtOvnXc/GwYH+rwAL7n/q8WzQowFeAs/ZnAkgyhuN/EjBgdBUNpmxo8Y2D0XRAHIgB8x2AsCkADYHPiaeNUBSHvA1f5PjTSL7wnkzToTvtZQk3bJHHBi9DuySuQCQjSTABazxLUCB+QSgA+CO3YB0JeyGmkcHDsgLz4Z4lIuUPiVjApcrMLNiwnQN7Ibad/BKJDdAcQF8YigkAQfcAB2gYu2LjDBzF1gMbMXA9wH8iXh0FCeo/0A9wGaBJvZKKum7bq+77q2ETKwKMiYAKZHJNgOn8k6/OG4fPr5fIZeRqFCTgZeAjgLN73H6cNPu09oQychgHSORYA7IYpA+21oCNJ/iIkYYBDFSiDoA82YxGjXlo9rIAZJFAwrAoUksEVgaz4msNAa2smvXSJA7TiOYxvHgM0E5BEB6kdCoEGqXJ6OkULiqIQiwJMCrEHc0qH1EQ8IIK8v8RjgmIDmVIjTkAkJDB2sktucjCHbWAQcAYtgFNMJQgJjs2k+8gAmIAgBaSdHIEhDvlXUA7BooAnQRBpAkbaIQBiceCCgBPAHiwhbCQGQEKg5AsEP+m4wpWCfKJEDeAJBb3d3CKwMhsEnirGJv/AoAd30QY5ah4JmHLx5drMF5DIS0G2QpNfRsPkkLU2ghlshGDHG0spmSOEPuTwQ9IJVAn3X+VDMKGkCnwcI+DECAmeMc34IJLCJID8BnPt8u+dEAHo6v1h7wfx3+HMiAoJEREbHMRqPJYnISVIxQyBo8vZ4FBDgUzEzGDG94DIBwxLAT2QEuvMEuOGYnZAwBEjQ5Rpgp8VYnnBEoE/MiBCeYEr2ixYGeGkaTEoX8z19+af5Qi7TznZAdHYJBCA1CKblyczWBcuCbVqO4ZhZ8c60PL0wYQnQoYDOBxjjFybM0owlEDHoJfg7S7MfSC5OeQJkcdpK8MniFBNgludNwr4Sbdqu7/s+z/Icp6K8m5TJCEQbdaW3aF7fpIp3yd7dpktslZbeqCy/VfvwZrVgv770dn35Awt6ZvX6kU35Q6vix3blDy6LH92WP7wufnxfvoAhUcPzcglH8SKW8mU85QuZMpZyRT8jLyb7pZajmE1eVlm6nK98QWP5ks7yRa3ly3rLFzYfVNa/UNq9FLfv160/W9xevry//AWH/8AVj/KXXJYrXkWv+ZS/6HSFQmZ4HwhdyTg8cdltpSC47mcfuu735cBeeKzdwxceVw7rlU+TuvIJL907VdtouP31/tXbYtd+/+z/Zf8Amu70Dr50XGEAAAAASUVORK5CYII=
 // @homepageURL  https://github.com/sherlocknieh/NSFW
@@ -1709,33 +1709,34 @@ ${RBD_HANDLE} {
 			clearTimeout(longPress.timer);
 			longPress = null;
 		};
-		const onCardTouchStart = (event) => {
-			cancelLongPress();
-			suppressCardClick = null;
-			if (event.touches.length !== 1) return;
-			const target = event.target;
+		const beginCardLongPress = (target, clientX, clientY) => {
 			if (!(target instanceof Element)) return;
 			const card = target.closest(".element-DxJD");
 			if (!card) return;
 			if (target.closest(".select-BIuO, .actions-iba3, .description-G1ZJ .tags-J0JZ, button, input, textarea, select, [contenteditable], [role=\"button\"]")) return;
-			const touch = event.touches[0];
-			if (isCardMenuPoint(card, touch.clientX, touch.clientY)) return;
+			if (isCardMenuPoint(card, clientX, clientY)) return;
 			const checkbox = card.querySelector(".select-BIuO input[type=\"checkbox\"]");
 			if (!(checkbox instanceof HTMLInputElement)) return;
-			const timer = setTimeout(() => {
-				longPress = null;
-				if (!card.isConnected || !checkbox.isConnected) return;
-				checkbox.click();
-				suppressCardClick = {
-					card,
-					until: performance.now() + 1e3
-				};
-			}, LONG_PRESS_MS);
 			longPress = {
-				x: touch.clientX,
-				y: touch.clientY,
-				timer
+				x: clientX,
+				y: clientY,
+				timer: setTimeout(() => {
+					longPress = null;
+					if (!card.isConnected || !checkbox.isConnected) return;
+					checkbox.click();
+					suppressCardClick = {
+						card,
+						until: performance.now() + 1e3
+					};
+				}, LONG_PRESS_MS)
 			};
+		};
+		const onCardTouchStart = (event) => {
+			cancelLongPress();
+			suppressCardClick = null;
+			if (event.touches.length !== 1) return;
+			const touch = event.touches[0];
+			beginCardLongPress(event.target, touch.clientX, touch.clientY);
 		};
 		const onCardTouchMove = (event) => {
 			if (!longPress) return;
@@ -1747,6 +1748,27 @@ ${RBD_HANDLE} {
 			if (Math.hypot(touch.clientX - longPress.x, touch.clientY - longPress.y) > LONG_PRESS_MOVE_PX) cancelLongPress();
 		};
 		const onCardTouchEnd = () => {
+			cancelLongPress();
+		};
+		const onCardPointerDown = (event) => {
+			if (event.pointerType !== "mouse") return;
+			suppressCardClick = null;
+			if (event.button !== 0 || !event.isPrimary) return;
+			cancelLongPress();
+			beginCardLongPress(event.target, event.clientX, event.clientY);
+		};
+		const onCardPointerMove = (event) => {
+			if (event.pointerType !== "mouse" || !longPress) return;
+			if (Math.hypot(event.clientX - longPress.x, event.clientY - longPress.y) > LONG_PRESS_MOVE_PX) cancelLongPress();
+		};
+		const onCardPointerEnd = (event) => {
+			if (event.pointerType !== "mouse") return;
+			cancelLongPress();
+		};
+		const onCardDragStart = () => {
+			cancelLongPress();
+		};
+		const onCardWindowBlur = () => {
 			cancelLongPress();
 		};
 		const onCardContextMenu = (event) => {
@@ -1809,6 +1831,12 @@ ${RBD_HANDLE} {
 		document.addEventListener("touchmove", onCardTouchMove, options);
 		document.addEventListener("touchend", onCardTouchEnd, options);
 		document.addEventListener("touchcancel", onCardTouchEnd, options);
+		document.addEventListener("pointerdown", onCardPointerDown, options);
+		document.addEventListener("pointermove", onCardPointerMove, options);
+		document.addEventListener("pointerup", onCardPointerEnd, options);
+		document.addEventListener("pointercancel", onCardPointerEnd, options);
+		document.addEventListener("dragstart", onCardDragStart, true);
+		window.addEventListener("blur", onCardWindowBlur);
 		document.addEventListener("touchstart", onTouchStart, options);
 		document.addEventListener("touchmove", onTouchMove, options);
 		document.addEventListener("touchend", onTouchEnd, options);
@@ -1823,6 +1851,12 @@ ${RBD_HANDLE} {
 			document.removeEventListener("touchmove", onCardTouchMove, options);
 			document.removeEventListener("touchend", onCardTouchEnd, options);
 			document.removeEventListener("touchcancel", onCardTouchEnd, options);
+			document.removeEventListener("pointerdown", onCardPointerDown, options);
+			document.removeEventListener("pointermove", onCardPointerMove, options);
+			document.removeEventListener("pointerup", onCardPointerEnd, options);
+			document.removeEventListener("pointercancel", onCardPointerEnd, options);
+			document.removeEventListener("dragstart", onCardDragStart, true);
+			window.removeEventListener("blur", onCardWindowBlur);
 			document.removeEventListener("touchstart", onTouchStart, options);
 			document.removeEventListener("touchmove", onTouchMove, options);
 			document.removeEventListener("touchend", onTouchEnd, options);
